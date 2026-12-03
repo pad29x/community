@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<link rel="icon" href="data:,">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบค้นหาและยืม-คืนทรัพยากรส่วนรวมระหว่างชุมชน</title>
@@ -1865,7 +1864,7 @@ async function markAllNotifsRead() {
         }
 
         let avatar_url = null;
-        const file = document.getElementById('regAvatar').files[0];
+        const file = await compressImage(document.getElementById('regAvatar').files[0], 512, 0.8, 1);
         if (file && authData.user) {
           const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
           const path = `${authData.user.id}/${Date.now()}.${ext || 'jpg'}`;
@@ -1990,7 +1989,7 @@ async function markAllNotifsRead() {
       if (!currentProfile) return;
       try {
         let avatar_url = currentProfile.avatar_url;
-        const file = document.getElementById('editAvatarFile').files[0];
+        const file = await compressImage(document.getElementById('editAvatarFile').files[0], 512, 0.8, 1);
         if (file) {
           const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
           const path = `${currentProfile.id}/${Date.now()}.${ext || 'jpg'}`;
@@ -2080,17 +2079,16 @@ async function markAllNotifsRead() {
         return `
           <div class="wow-card rounded-3xl overflow-hidden flex flex-col justify-between">
             <div>
-              <div class="relative h-44 bg-[#EEF7EA] flex items-center justify-center overflow-hidden border-b border-[#E5EFE0]">
+                           <div class="relative aspect-[4/3] bg-[#EEF7EA] overflow-hidden border-b border-[#E5EFE0]">
                 ${it.image_url
                   ? `<img src="${escapeHtmlAttr(it.image_url)}" onerror="handleItemImageFallback(this)" class="w-full h-full object-cover" alt="${escapeHtmlAttr(it.name)}" />`
-                  : `<div class="flex flex-col items-center justify-center text-[#19381B]/70 gap-1"><span class="text-4xl">📦</span><span class="text-xs font-semibold">ไม่มีรูปภาพประกอบ</span></div>`
+                  : `<div class="w-full h-full flex flex-col items-center justify-center text-[#19381B]/70 gap-1"><span class="text-4xl">📦</span><span class="text-xs font-semibold">ไม่มีรูปภาพประกอบ</span></div>`
                 }
-                <span class="absolute top-3 left-3 text-[11px] font-bold px-3 py-1 rounded-full bg-[#19381B]/90 text-[#FDF3D0] shadow-sm backdrop-blur-sm">
-                  ${it.item_categories?.name || 'ทั่วไป'}
-                </span>
               </div>
 
-              <div class="p-4 space-y-2.5">
+              <div class="p-4 space-y-2.5">                <span class="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-[#19381B] text-[#FDF3D0]">
+                  ${it.item_categories?.name || 'ทั่วไป'}
+                </span>
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <span class="font-semibold text-[#264E28] truncate">🏡 ${it.villages?.name || 'ส่วนกลางชุมชน'}</span>
                   <span class="px-2 py-0.5 rounded-full font-semibold ${av > 0 ? 'bg-[#EEF7EA] text-[#19381B] border border-[#9EC593]' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
@@ -3573,7 +3571,7 @@ function openLogisticsModal(reqId, mode) {
         const reqItems = req.borrow_request_items || [];
 
         let evidence_photo_url = null;
-        const file = document.getElementById('logEvidenceFile').files[0];
+        const file = await compressImage(document.getElementById('logEvidenceFile').files[0]);
         if (file) {
           const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
           const path = `${mode}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext || 'jpg'}`;
@@ -3758,7 +3756,7 @@ function openLogisticsModal(reqId, mode) {
         const existingItem = editingId ? items.find(i => i.id === editingId) : null;
 
         let image_url = existingItem ? existingItem.image_url : null;
-        const file = document.getElementById('itemImageFile').files[0];
+        const file = await compressImage(document.getElementById('itemImageFile').files[0], 1280, 0.8, 4 / 3);
         if (file) {
           const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
           const path = `items/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext || 'jpg'}`;
@@ -4885,7 +4883,7 @@ async function handleDriverConfirmPickupWithOtp(e) {
       if (!currentProfile) return;
 
       const deliveryId = document.getElementById('otpPickupDeliveryId').value;
-      const file = document.getElementById('otpPickupPhotoFile').files[0];
+      const file = await compressImage(document.getElementById('otpPickupPhotoFile').files[0]);
 
       const del = (deliveriesList || []).find(d => String(d.id) === String(deliveryId));
       if (!del || String(del.driver_id) !== String(currentProfile.id)) {
@@ -5930,7 +5928,31 @@ async function handleDriverConfirmPickupWithOtp(e) {
     </div>
   ${printSponsorFooter()}
   </div>
-  <script>window.onload = function() { window.print(); };<\/script>
+  <script>
+    // บีบอัดรูปก่อนอัปโหลด; ratio = สัดส่วนกว้าง/สูงที่ต้องการครอบกลางภาพ (null = ไม่ครอบ)
+    async function compressImage(file, maxSide = 1280, quality = 0.8, ratio = null) {
+      if (!file || !file.type || !file.type.startsWith('image/')) return file;
+      try {
+        const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        let sw = bmp.width, sh = bmp.height;
+        if (ratio) {
+          if (sw / sh > ratio) sw = Math.round(sh * ratio); else sh = Math.round(sw / ratio);
+        }
+        const sx = Math.round((bmp.width - sw) / 2), sy = Math.round((bmp.height - sh) / 2);
+        const scale = Math.min(1, maxSide / Math.max(sw, sh));
+        const w = Math.round(sw * scale), h = Math.round(sh * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h);
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', quality));
+        if (!blob) return file;
+        if (!ratio && blob.size >= file.size) return file;
+        return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+      } catch (e) { return file; }
+    }
+window.onload = function() { window.print(); };<\/script>
 </body>
 </html>`;
 
