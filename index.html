@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<link rel="icon" href="data:,">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบค้นหาและยืม-คืนทรัพยากรส่วนรวมระหว่างชุมชน</title>
@@ -192,7 +193,7 @@
       top: calc(100% + 6px);
       left: 0;
       right: 0;
-      z-index: 40;
+      z-index: 70;
       background: #FFFFFF;
       border: 1px solid #C8DEC0;
       border-radius: 14px;
@@ -259,9 +260,7 @@
     .status-select-wrap:has(.status-select-menu:not(.hidden)) {
       z-index: 60;
     }
-    .status-select-menu {
-      z-index: 70 !important;
-    }
+    
 
     /* ===== Floating Support Assistant (น้องใบปัน) ===== */
     #supportRoot { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 40; font-family: 'Prompt', sans-serif; }
@@ -311,6 +310,9 @@
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+body::before,body::after{display:none !important;}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -398,6 +400,7 @@
   </nav>
 
 </header>
+
 
   <!-- NOTIFICATION DROPDOWN -->
   <div id="notifBackdrop" onclick="toggleNotifPanel()" class="hidden fixed inset-0 bg-black/20 z-40"></div>
@@ -505,6 +508,7 @@
                     <option value="รอผู้ดูแลอนุมัติ">รอผู้ดูแลอนุมัติ</option>
           <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
           <option value="กำลังยืม">กำลังยืม</option>
+          <option value="รอคืน">รอคืน</option>
           <option value="เกินกำหนดคืน">เกินกำหนดคืน</option>
           <option value="คืนเรียบร้อย">คืนเรียบร้อย</option>
           <option value="คืนไม่ครบหรือชำรุด">คืนไม่ครบหรือชำรุด</option>
@@ -629,54 +633,18 @@
           <h3 class="font-bold text-base sm:text-lg text-[#1B4332]">1. จัดการคำขอยืม (อนุมัติ / ส่งมอบ / ตรวจรับคืน)</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
            <input id="adminRequestsSearch" type="text" oninput="renderAdminRequestsList()" placeholder="🔎 ค้นหารหัสคำขอ, ชื่อผู้ขอ, รายการ หรือสถานที่..." class="md:col-span-2 px-3.5 py-2.5 rounded-xl border border-[#C8DEC0] bg-white text-sm focus:outline-none focus:border-[#1B4332]" />
-           <div class="status-select-wrap" id="adminStatusDropdownWrap">
-              <select id="adminRequestsStatusFilter" onchange="renderAdminRequestsList()" class="hidden" aria-hidden="true">
+           <select id="adminRequestsStatusFilter" onchange="renderAdminRequestsList()" class="px-3.5 py-2.5 rounded-xl border border-[#C8DEC0] bg-white text-sm focus:outline-none focus:border-[#1B4332]">
                 <option value="">ทุกสถานะคำขอ</option>
-                                <option value="รอผู้ดูแลอนุมัติ">รอผู้ดูแลอนุมัติ</option>
+                <option value="รอผู้ดูแลอนุมัติ">รอผู้ดูแลอนุมัติ</option>
                 <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
                 <option value="กำลังยืม">กำลังยืม</option>
+                <option value="รอคืน">รอคืน</option>
                 <option value="เกินกำหนดคืน">เกินกำหนดคืน</option>
                 <option value="คืนเรียบร้อย">คืนเรียบร้อย</option>
                 <option value="คืนไม่ครบหรือชำรุด">คืนไม่ครบหรือชำรุด</option>
                 <option value="ปฏิเสธคำขอ">ปฏิเสธคำขอ</option>
                 <option value="ยกเลิกคำขอ">ยกเลิกคำขอ</option>
               </select>
-
-              <button type="button" id="adminStatusDropdownBtn" onclick="window.toggleAdminStatusDropdown(event)" aria-expanded="false" class="status-select-btn">
-                <span id="adminStatusDropdownLabel">ทุกสถานะคำขอ</span>
-                <span id="adminStatusDropdownArrow" class="text-xs text-[#2D6A4F] transition-transform">▼</span>
-              </button>
-
-              <div id="adminStatusDropdownMenu" class="status-select-menu hidden">
-                <button type="button" onclick="window.selectAdminStatusOption('', 'ทุกสถานะคำขอ')" class="status-select-option is-selected" data-status-val="">
-                  <span>ทุกสถานะคำขอ</span>
-                </button>
-                <button type="button" onclick="window.selectAdminStatusOption('รอผู้ดูแลอนุมัติ', 'รอผู้ดูแลอนุมัติ')" class="status-select-option" data-status-val="รอผู้ดูแลอนุมัติ">
-                  <span>รอผู้ดูแลอนุมัติ</span>
-                </button>
-                <button type="button" onclick="window.selectAdminStatusOption('อนุมัติแล้ว', 'อนุมัติแล้ว')" class="status-select-option" data-status-val="อนุมัติแล้ว">
-                  <span>อนุมัติแล้ว</span>
-                </button>
-                <button type="button" onclick="window.selectAdminStatusOption('กำลังยืม', 'กำลังยืม')" class="status-select-option" data-status-val="กำลังยืม">
-                  <span>กำลังยืม</span>
-                </button>
-                <button type="button" onclick="window.selectAdminStatusOption('เกินกำหนดคืน', 'เกินกำหนดคืน')" class="status-select-option" data-status-val="เกินกำหนดคืน">
-                  <span>เกินกำหนดคืน</span>
-                </button>
-                <button type="button" onclick="window.selectAdminStatusOption('คืนเรียบร้อย', 'คืนเรียบร้อย')" class="status-select-option" data-status-val="คืนเรียบร้อย">
-                  <span>คืนเรียบร้อย</span>
-                </button>
-                <button type="button" onclick="window.selectAdminStatusOption('คืนไม่ครบหรือชำรุด', 'คืนไม่ครบหรือชำรุด')" class="status-select-option" data-status-val="คืนไม่ครบหรือชำรุด">
-                  <span>คืนไม่ครบหรือชำรุด</span>
-                </button>
-                <button type="button" onclick="window.selectAdminStatusOption('ปฏิเสธคำขอ', 'ปฏิเสธคำขอ')" class="status-select-option" data-status-val="ปฏิเสธคำขอ">
-                  <span>ปฏิเสธคำขอ</span>
-                </button>
-                <button type="button" onclick="window.selectAdminStatusOption('ยกเลิกคำขอ', 'ยกเลิกคำขอ')" class="status-select-option" data-status-val="ยกเลิกคำขอ">
-                  <span>ยกเลิกคำขอ</span>
-                </button>
-              </div>
-            </div>
 
           </div>
           <div id="adminRequestsList" class="space-y-3"></div>
@@ -1061,7 +1029,21 @@
               </div>
             </div>
           </div>
-
+                        <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs text-[#132E1A]">
+            <div class="flex justify-between">
+              <span>ค่าธรรมเนียมการยืมเหมาจ่าย (คิดตามจำนวนใบคำขอแยกตามหมู่บ้านเจ้าของคลัง):</span>
+              <span class="font-bold" id="cartSummaryBorrowFee">300 บาท</span>
+            </div>
+            <div class="flex justify-between">
+              <span>ค่าบริการรถขนส่งชุมชน:</span>
+              <span class="font-bold" id="cartSummaryDeliveryFee">0 บาท</span>
+            </div>
+            <div class="flex justify-between pt-1.5 border-t border-emerald-200 text-sm font-extrabold text-[#1B4332]">
+              <span>ยอดรวมค่าบริการเบื้องต้น:</span>
+              <span id="cartSummaryGrandTotal">300 บาท</span>
+            </div>
+            <div class="text-[11px] text-amber-800">* ราคานี้ไม่รวมค่าปรับกรณีคืนล่าช้า ชำรุด หรือสูญหาย</div>
+          </div>
           <div class="p-3 rounded-2xl bg-[#FFFDF2] border border-[#F3D88C] space-y-1.5 text-xs text-[#6B4E08]">
             <div class="font-bold flex items-center gap-1.5">
               <span>⚖️</span>
@@ -1158,6 +1140,23 @@
             </div>
             <div class="font-extrabold text-[#1E4D2B]" id="singleDeliveryFeeText">ค่าขนส่ง 250 บาท</div>
           </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs text-[#132E1A]">
+          <div class="flex justify-between">
+            <span>ค่าธรรมเนียมการยืมเหมาจ่าย (1 ใบคำขอ):</span>
+            <span class="font-bold">300 บาท</span>
+          </div>
+          <div class="flex justify-between">
+            <span>ค่าบริการรถขนส่งชุมชน:</span>
+            <span class="font-bold" id="singleSummaryDeliveryFee">0 บาท</span>
+          </div>
+          <div class="flex justify-between pt-1.5 border-t border-emerald-200 text-sm font-extrabold text-[#1B4332]">
+            <span>ยอดรวมค่าบริการเบื้องต้น:</span>
+            <span id="singleSummaryGrandTotal">300 บาท</span>
+          </div>
+          <div class="text-[11px] text-amber-800">* ราคานี้ไม่รวมค่าปรับกรณีคืนล่าช้า ชำรุด หรือสูญหาย</div>
+        </div>
         </div>
         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2 text-xs text-amber-950">
           <div class="font-semibold">⚖️ อัตราค่าซ่อมบำรุงและค่าปรับของรายการนี้</div>
@@ -1444,6 +1443,11 @@
     let notifFilter = 'all';
     const CART_STORAGE_PREFIX = 'community_share_cart_v2_';
     let borrowCart = [];
+
+    // ชุดสถานะกลาง ใช้ร่วมกันทุกหน้าเพื่อไม่ให้ตัวกรอง/เงื่อนไขไม่ตรงกัน
+    const BORROW_ACTIVE_STATUSES = ['กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'];
+    const BORROW_PENDING_APPROVAL_STATUSES = ['รอผู้ใหญ่บ้านตรวจสอบ', 'ผ่านการรับรองจากหมู่บ้านต้นทาง', 'รอผู้ดูแลอนุมัติ'];
+    const BORROW_STATUS_FILTER_OPTIONS = ['รอผู้ดูแลอนุมัติ', 'อนุมัติแล้ว', 'กำลังยืม', 'รอคืน', 'เกินกำหนดคืน', 'คืนเรียบร้อย', 'คืนไม่ครบหรือชำรุด', 'ปฏิเสธคำขอ', 'ยกเลิกคำขอ'];
     let currentAdminSubTab = 'approvals';
 
     let logisticsJobStates = {};
@@ -1501,7 +1505,12 @@
       };
       const picked = config[type] || config.info;
       el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl backdrop-blur-md border text-sm font-semibold transition-all duration-300 ${picked.cls}`;
-      el.innerHTML = `<span class="text-base shrink-0">${picked.icon}</span><span>${message}</span>`;
+      const toastIcon = document.createElement('span');
+      toastIcon.className = 'text-base shrink-0';
+      toastIcon.textContent = picked.icon;
+      const toastMsg = document.createElement('span');
+      toastMsg.textContent = String(message ?? '');
+      el.append(toastIcon, toastMsg);
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
@@ -1551,9 +1560,7 @@
     }
 
     function getTodayLocalISO() {
-      const now = new Date();
-      const offsetMs = now.getTimezoneOffset() * 60000;
-      return new Date(now.getTime() - offsetMs).toISOString().slice(0, 10);
+      return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); // เวลาไทย UTC+7
     }
 
     function syncBorrowDateBounds(pickupId, returnId, setDefaultToday = false) {
@@ -1664,12 +1671,37 @@
         loadCartFromStorage();
         await loadAllData();
         updateUIForAuth();
+        // ตรวจแจ้งเตือนกำหนดคืนแบบเงียบ (ไม่เด้ง toast ตอนเปิดเว็บ) เมื่อล็อกอินแล้วเท่านั้น
+        if (currentUser && currentProfile) {
+          scanDueNotifications(true).catch(e => console.warn('scanDueNotifications:', e));
+        }
       } catch (err) {
         console.error('Initialization error:', err);
       }
     });
 
+    let _loadAllDataInFlight = null;
+    let _loadAllDataQueued = false;
+    // เรียกซ้อนกันได้: ถ้ากำลังโหลดอยู่จะรวมเป็นการโหลดซ้ำ 1 รอบหลังรอบปัจจุบันจบ (ไม่ยิงคำสั่งซ้อนกันหลายชุด)
     async function loadAllData() {
+      if (_loadAllDataInFlight) {
+        _loadAllDataQueued = true;
+        return _loadAllDataInFlight;
+      }
+      _loadAllDataInFlight = (async () => {
+        try {
+          do {
+            _loadAllDataQueued = false;
+            await _loadAllDataOnce();
+          } while (_loadAllDataQueued);
+        } finally {
+          _loadAllDataInFlight = null;
+        }
+      })();
+      return _loadAllDataInFlight;
+    }
+
+    async function _loadAllDataOnce() {
       try {
         const [vRes, cRes, iRes, rRes, pRes, aRes] = await Promise.all([
           sb.from('villages').select('*').order('code'),
@@ -1696,7 +1728,7 @@
         }
 
         populateSelects();
-        ['myRequestsStatusFilter', 'categoryFilter', 'villageFilter'].forEach(id => {
+        ['myRequestsStatusFilter', 'adminRequestsStatusFilter', 'categoryFilter', 'villageFilter'].forEach(id => {
           window.renderDynamicCustomSelect(id);
         });
         await loadCommunityDrivers();
@@ -1722,7 +1754,7 @@
     function updateProfileStats() {
       if (!currentProfile) return;
       const mine = borrowRequests.filter(r => r.borrower_id === currentProfile.id);
-      const active = mine.filter(r => ['กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'].includes(r.status));
+      const active = mine.filter(r => BORROW_ACTIVE_STATUSES.includes(r.status));
       document.getElementById('profTotalBorrows').textContent = mine.length;
       document.getElementById('profActiveBorrows').textContent = active.length;
     }
@@ -1790,8 +1822,8 @@ async function markAllNotifsRead() {
   showToast('ทำเครื่องหมายว่าอ่านการแจ้งเตือนทั้งหมดแล้ว', 'success');
 }
     function populateSelects() {
-      const vOpts = villages.map(v => `<option value="${v.id}">${v.name} (หมู่ ${v.moo})</option>`).join('');
-      const cOpts = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      const vOpts = villages.map(v => `<option value="${v.id}">${escapeHtml(v.name)} (หมู่ ${v.moo})</option>`).join('');
+      const cOpts = categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
       document.getElementById('villageFilter').innerHTML = `<option value="">ทุกหมู่บ้าน</option>${vOpts}`;
       document.getElementById('categoryFilter').innerHTML = `<option value="">ทุกหมวดหมู่</option>${cOpts}`;
       document.getElementById('regVillage').innerHTML = vOpts || '<option value="">-- ยังไม่มีหมู่บ้านในระบบ --</option>';
@@ -1804,14 +1836,16 @@ async function markAllNotifsRead() {
     // =========================================================================
     // 5. AUTHENTICATION (PHONE + PASSWORD)
     // =========================================================================
-    function escapeHtmlAttr(str) {
+    function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
+    // คงชื่อเดิมไว้เพื่อความเข้ากันได้กับโค้ดที่เรียกใช้อยู่แล้ว
+    function escapeHtmlAttr(str) { return escapeHtml(str); }
 
     function handleItemImageFallback(imgEl) {
       if (!imgEl || !imgEl.parentElement) return;
@@ -2087,18 +2121,18 @@ async function markAllNotifsRead() {
               </div>
 
               <div class="p-4 space-y-2.5">                <span class="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-[#19381B] text-[#FDF3D0]">
-                  ${it.item_categories?.name || 'ทั่วไป'}
+                  ${escapeHtml(it.item_categories?.name || 'ทั่วไป')}
                 </span>
                 <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="font-semibold text-[#264E28] truncate">🏡 ${it.villages?.name || 'ส่วนกลางชุมชน'}</span>
+                  <span class="font-semibold text-[#264E28] truncate">🏡 ${escapeHtml(it.villages?.name || 'ส่วนกลางชุมชน')}</span>
                   <span class="px-2 py-0.5 rounded-full font-semibold ${av > 0 ? 'bg-[#EEF7EA] text-[#19381B] border border-[#9EC593]' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
                     ${av > 0 ? 'พร้อมให้ยืม' : 'ไม่ว่างชั่วคราว'}
                   </span>
                 </div>
 
-                <h3 class="font-extrabold text-base text-[#19381B] leading-snug line-clamp-1">${it.name}</h3>
-                <p class="text-xs text-gray-600 line-clamp-2 min-h-[2rem]">${it.description || 'ทรัพยากรส่วนรวมสำหรับให้บริการประชาชนในชุมชน'}</p>
-                <p class="text-xs text-gray-500 truncate">📍 จุดจัดเก็บ: <span class="font-medium text-gray-700">${it.storage_location}</span></p>
+                <h3 class="font-extrabold text-base text-[#19381B] leading-snug line-clamp-1">${escapeHtml(it.name)}</h3>
+                <p class="text-xs text-gray-600 line-clamp-2 min-h-[2rem]">${escapeHtml(it.description || 'ทรัพยากรส่วนรวมสำหรับให้บริการประชาชนในชุมชน')}</p>
+                <p class="text-xs text-gray-500 truncate">📍 จุดจัดเก็บ: <span class="font-medium text-gray-700">${escapeHtml(it.storage_location)}</span></p>
                 ${sponsorBadgeHtml(it)}
 
                 <div class="text-[11px] px-3 py-2 rounded-xl bg-[#FDF3D0]/70 border border-[#EBD078] text-[#19381B] leading-relaxed">
@@ -2259,11 +2293,17 @@ async function markAllNotifsRead() {
       showToast('ล้างตะกร้าเรียบร้อยแล้ว', 'info');
     }
 
-    function openCartModal() {
+    async function openCartModal() {
       if (!currentProfile) {
         openAuthModal('login');
         showToast('กรุณาเข้าสู่ระบบก่อนเปิดตะกร้า', 'info');
         return;
+      }
+      // รีเฟรชยอดคงเหลือจริงจากฐานข้อมูลก่อนตรวจตะกร้า (ยอดว่างอาจเปลี่ยนหลังเพิ่มของลงตะกร้าแล้ว)
+      try {
+        await refreshItemStockFromDb(borrowCart.map(c => c.itemId));
+      } catch (e) {
+        console.warn('refreshItemStockFromDb:', e);
       }
       let adjusted = false;
       borrowCart = borrowCart.filter(c => {
@@ -2296,6 +2336,7 @@ async function markAllNotifsRead() {
     }
 
     function renderCartItems() {
+      updateCartGrandTotalPreview();
       const box = document.getElementById('cartItemsList');
       if (borrowCart.length === 0) {
         box.innerHTML = `<div class="p-6 text-center text-gray-500 bg-[#FAF8F5] rounded-xl border border-dashed">ยังไม่มีรายการในตะกร้า กดปุ่ม "🛒 เพิ่มลงตะกร้า" จากหน้าหลักได้เลย</div>`;
@@ -2308,8 +2349,8 @@ async function markAllNotifsRead() {
         return `
           <div class="p-3 rounded-xl bg-[#FAF8F5] border border-[#D8F3DC] flex items-center justify-between gap-3 text-sm">
             <div class="space-y-0.5">
-              <div class="font-bold text-[#1B4332]">${it.name}</div>
-              <div class="text-xs text-gray-500">${it.villages?.name || '-'} • พร้อมยืม ${av} ชิ้น</div>
+              <div class="font-bold text-[#1B4332]">${escapeHtml(it.name)}</div>
+              <div class="text-xs text-gray-500">${escapeHtml(it.villages?.name || '-')} • พร้อมยืม ${av} ชิ้น</div>
               <div class="text-[11px] text-amber-800">ค่าซ่อม ${Number(it.damage_fee_per_unit || 0).toLocaleString()} บ. | ค่าปรับ ${Number(it.lost_fee_per_unit || 0).toLocaleString()} บ.</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -2330,6 +2371,7 @@ async function markAllNotifsRead() {
         updateCartDeliveryFee();
       } else {
         box.classList.add('hidden');
+        updateCartGrandTotalPreview();
       }
     }
 
@@ -2386,6 +2428,7 @@ async function markAllNotifsRead() {
       if (!kmInput || !feeText) return;
       const fee = calculateDeliveryFee(kmInput.value);
       feeText.textContent = `${fee.toLocaleString()} บาท`;
+      updateCartGrandTotalPreview();
     }
 
 
@@ -2399,6 +2442,65 @@ async function getLatestItemForBorrow(itemId) {
         return items.find(i => i.id === itemId) || null;
       }
       return data;
+    }
+
+    // ดึงยอดสต็อกล่าสุดของหลายรายการจากฐานข้อมูลในครั้งเดียว แล้วอัปเดตลงตัวแปร items ในหน้าเว็บ
+    async function refreshItemStockFromDb(itemIds) {
+      const ids = [...new Set((itemIds || []).filter(Boolean))];
+      if (!ids.length) return;
+      const { data, error } = await sb
+        .from('items')
+        .select('id, total_qty, reserved_qty, borrowed_qty, damaged_qty')
+        .in('id', ids);
+      if (error || !Array.isArray(data)) return;
+      for (const row of data) {
+        const local = items.find(i => String(i.id) === String(row.id));
+        if (local) Object.assign(local, row);
+      }
+    }
+
+    // ปรับยอดสต็อกแบบ "บวก/ลบ" (delta) แทนการอ่านค่าเก่าแล้วเขียนทับ
+    // 1) พยายามเรียก RPC adjust_item_stock (ทำงานอะตอมมิกฝั่งฐานข้อมูล — ดูไฟล์ supabase_adjust_item_stock.sql)
+    // 2) ถ้ายังไม่ได้สร้างฟังก์ชันนี้ใน Supabase จะถอยกลับไปใช้วิธีเดิม (อ่าน-แล้ว-เขียน) เพื่อไม่ให้ระบบหยุดทำงาน
+    let _stockRpcAvailable = null;
+    async function adjustItemStock(itemId, delta = {}) {
+      const d = {
+        reserved: Number(delta.reserved || 0),
+        borrowed: Number(delta.borrowed || 0),
+        damaged: Number(delta.damaged || 0),
+        total: Number(delta.total || 0)
+      };
+      if (!itemId) return { ok: false, error: new Error('ไม่พบรหัสสิ่งของ') };
+      if (!d.reserved && !d.borrowed && !d.damaged && !d.total) return { ok: true };
+
+      if (_stockRpcAvailable !== false) {
+        const { error } = await sb.rpc('adjust_item_stock', {
+          p_item_id: itemId,
+          p_reserved: d.reserved,
+          p_borrowed: d.borrowed,
+          p_damaged: d.damaged,
+          p_total: d.total
+        });
+        if (!error) {
+          _stockRpcAvailable = true;
+          return { ok: true };
+        }
+        const missing = error.code === 'PGRST202' || error.code === '42883' ||
+          /could not find the function|does not exist|schema cache/i.test(error.message || '');
+        if (!missing) return { ok: false, error };
+        _stockRpcAvailable = false;
+        console.warn('adjust_item_stock ยังไม่ถูกสร้างใน Supabase — ใช้วิธีอ่าน-แล้ว-เขียนแทนชั่วคราว');
+      }
+
+      const latest = await getLatestItemForBorrow(itemId);
+      if (!latest) return { ok: false, error: new Error('ไม่พบข้อมูลสิ่งของ') };
+      const patch = {};
+      if (d.reserved) patch.reserved_qty = Math.max(0, (latest.reserved_qty || 0) + d.reserved);
+      if (d.borrowed) patch.borrowed_qty = Math.max(0, (latest.borrowed_qty || 0) + d.borrowed);
+      if (d.damaged) patch.damaged_qty = Math.max(0, (latest.damaged_qty || 0) + d.damaged);
+      if (d.total) patch.total_qty = Math.max(0, (latest.total_qty || 0) + d.total);
+      const { error: upErr } = await sb.from('items').update(patch).eq('id', itemId);
+      return upErr ? { ok: false, error: upErr } : { ok: true };
     }
 
     async function handleSubmitCartBorrow(e) {
@@ -2513,24 +2615,35 @@ async function getLatestItemForBorrow(itemId) {
             return;
           }
 
-          for (const g of groupItems) {
-            const { error: itemRowErr } = await sb.from('borrow_request_items').insert({
-              request_id: reqData.id,
-              item_id: g.item.id,
-              requested_qty: g.qty
-            });
-            if (itemRowErr) {
-              throw new Error(itemRowErr.message);
-            }
+          const reservedDone = [];
+          try {
+            for (const g of groupItems) {
+              const { error: itemRowErr } = await sb.from('borrow_request_items').insert({
+                request_id: reqData.id,
+                item_id: g.item.id,
+                requested_qty: g.qty
+              });
+              if (itemRowErr) {
+                throw new Error(itemRowErr.message);
+              }
 
-            const latestBeforeReserve = await getLatestItemForBorrow(g.item.id);
-            const nextReserved = (latestBeforeReserve?.reserved_qty || 0) + g.qty;
-            const { error: resErr } = await sb.from('items').update({
-              reserved_qty: nextReserved
-            }).eq('id', g.item.id);
-            if (resErr) {
-              throw new Error(resErr.message);
+              const resv = await adjustItemStock(g.item.id, { reserved: g.qty });
+              if (!resv.ok) {
+                throw new Error(resv.error?.message || 'จองยอดสต็อกไม่สำเร็จ');
+              }
+              reservedDone.push(g);
             }
+          } catch (innerErr) {
+            // ย้อนกลับ: คืนยอดจองที่ทำไปแล้ว และยกเลิกคำขอที่สร้างค้างไว้ เพื่อไม่ให้ยอดสต็อกเพี้ยน
+            for (const g of reservedDone) {
+              await adjustItemStock(g.item.id, { reserved: -g.qty });
+            }
+            await sb.from('borrow_request_items').delete().eq('request_id', reqData.id);
+            const { error: delReqErr } = await sb.from('borrow_requests').delete().eq('id', reqData.id);
+            if (delReqErr) {
+              await sb.from('borrow_requests').update({ status: 'ยกเลิกคำขอ' }).eq('id', reqData.id);
+            }
+            throw innerErr;
           }
 
           const admins = profiles.filter(p =>
@@ -2548,6 +2661,10 @@ async function getLatestItemForBorrow(itemId) {
           }
           await logAudit('สร้างคำขอยืมจากตะกร้า', 'borrow_requests', reqCode, { items: summaryNames, status: initialStatus });
           createdCodes.push(reqCode);
+          // ตัดรายการของกลุ่มที่ส่งสำเร็จออกจากตะกร้าทันที กันส่งซ้ำหากกลุ่มถัดไปล้มเหลว
+          borrowCart = borrowCart.filter(c => !groupItems.some(g => g.item.id === c.itemId));
+          saveCartToStorage();
+          updateCartBadge();
         }
 
         borrowCart = [];
@@ -2668,12 +2785,13 @@ async function getLatestItemForBorrow(itemId) {
           throw new Error(reqItemErr.message);
         }
 
-        const latestBeforeReserve = await getLatestItemForBorrow(freshItem.id);
-        const { error: resErr } = await sb.from('items').update({
-          reserved_qty: (latestBeforeReserve?.reserved_qty || 0) + qty
-        }).eq('id', freshItem.id);
-        if (resErr) {
-          throw new Error(resErr.message);
+        const resv = await adjustItemStock(freshItem.id, { reserved: qty });
+        if (!resv.ok) {
+          // ย้อนกลับคำขอที่เพิ่งสร้าง เพื่อไม่ให้มีคำขอค้างที่ไม่มียอดจอง
+          await sb.from('borrow_request_items').delete().eq('request_id', reqData.id);
+          const { error: delReqErr } = await sb.from('borrow_requests').delete().eq('id', reqData.id);
+          if (delReqErr) await sb.from('borrow_requests').update({ status: 'ยกเลิกคำขอ' }).eq('id', reqData.id);
+          throw new Error(resv.error?.message || 'จองยอดสต็อกไม่สำเร็จ');
         }
 
         const admins = profiles.filter(p =>
@@ -2712,21 +2830,30 @@ function getBorrowDeliveries(borrowId) {
       return { outbound, ret, all: list };
     }
 
+    // แปลง timestamp (UTC) เป็นวันที่ตามเวลาท้องถิ่น (YYYY-MM-DD) เพื่อเทียบกับ return_date ที่เป็นวันที่ท้องถิ่น
+    function toLocalISODate(value) {
+      if (!value) return '';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return String(value).slice(0, 10);
+      return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+    }
+
     function calculateLatePenaltyInfo(req, retDelivery) {
-      const todayStr = getTodayLocalISO();
-      const dueStr = String(req?.return_date || '');
-      if (!dueStr || ['คืนเรียบร้อย', 'ปฏิเสธคำขอ', 'ยกเลิกคำขอ'].includes(req?.status)) {
-        return { lateDays: 0, totalPenalty: 0, stopped: false, stoppedAt: null };
-      }
+      const none = (stopped = false, stoppedAt = null) => ({ lateDays: 0, totalPenalty: 0, stopped, stoppedAt });
+      const dueStr = String(req?.return_date || '').slice(0, 10);
+      // คิดค่าปรับเฉพาะรายการที่ยังอยู่กับผู้ยืม (กำลังยืม / รอคืน / เกินกำหนดคืน)
+      // รายการที่คืนแล้ว (ครบหรือไม่ครบ) ปฏิเสธ ยกเลิก หรือยังไม่ส่งมอบ จะไม่สะสมค่าปรับเพิ่ม
+      if (!dueStr || !BORROW_ACTIVE_STATUSES.includes(req?.status)) return none();
+
       const stoppedAt = retDelivery?.penalty_stopped_at || retDelivery?.picked_up_at || null;
-      const compareDateStr = stoppedAt ? String(stoppedAt).slice(0, 10) : todayStr;
-      if (compareDateStr <= dueStr) {
-        return { lateDays: 0, totalPenalty: 0, stopped: Boolean(stoppedAt), stoppedAt };
-      }
-      const msPerDay = 86400000;
-      const d1 = new Date(dueStr + 'T00:00:00');
-      const d2 = new Date(compareDateStr + 'T00:00:00');
-      const lateDays = Math.max(0, Math.floor((d2 - d1) / msPerDay));
+      const compareDateStr = stoppedAt ? toLocalISODate(stoppedAt) : getTodayLocalISO();
+      if (!compareDateStr || compareDateStr <= dueStr) return none(Boolean(stoppedAt), stoppedAt);
+
+      const toUtcDay = (str) => {
+        const [y, m, d] = str.split('-').map(Number);
+        return Date.UTC(y, (m || 1) - 1, d || 1);
+      };
+      const lateDays = Math.max(0, Math.round((toUtcDay(compareDateStr) - toUtcDay(dueStr)) / 86400000));
       const dailyRate = (req.borrow_request_items || []).reduce((sum, ri) => {
         const qty = ri.handed_over_qty || ri.approved_qty || ri.requested_qty || 0;
         const unitPenalty = Number(ri.items?.damage_fee_per_unit || 0) > 0
@@ -2774,9 +2901,9 @@ function getBorrowDeliveries(borrowId) {
 
       box.innerHTML = mine.map(r => {
         const retInfo = Array.isArray(r.returns) ? r.returns[0] : r.returns;
-        const canCancel = ['รอผู้ใหญ่บ้านตรวจสอบ', 'ผ่านการรับรองจากหมู่บ้านต้นทาง', 'รอผู้ดูแลอนุมัติ'].includes(r.status);
+        const canCancel = BORROW_PENDING_APPROVAL_STATUSES.includes(r.status);
         const { outbound, ret } = getBorrowDeliveries(r.id);
-        const canRequestReturn = ['กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'].includes(r.status) && !ret;
+        const canRequestReturn = BORROW_ACTIVE_STATUSES.includes(r.status) && !ret;
         const penaltyInfo = calculateLatePenaltyInfo(r, ret);
 
         const feeText = Number(retInfo?.repair_fee || 0) > 0
@@ -2784,7 +2911,7 @@ function getBorrowDeliveries(borrowId) {
           : '';
         const returnSummary = retInfo
           ? `<div class="text-xs font-medium mt-1 px-2.5 py-1.5 rounded-lg ${retInfo.damaged_qty > 0 || retInfo.lost_qty > 0 ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">
-               ผลตรวจรับคืน: คืนสภาพดี <b>${retInfo.returned_qty ?? 0}</b> ชิ้น | ชำรุด <b>${retInfo.damaged_qty ?? 0}</b> ชิ้น | สูญหาย <b>${retInfo.lost_qty ?? 0}</b> ชิ้น${feeText} (${retInfo.notes || '-'})
+               ผลตรวจรับคืน: คืนสภาพดี <b>${retInfo.returned_qty ?? 0}</b> ชิ้น | ชำรุด <b>${retInfo.damaged_qty ?? 0}</b> ชิ้น | สูญหาย <b>${retInfo.lost_qty ?? 0}</b> ชิ้น${feeText} (${escapeHtml(retInfo.notes || '-')})
              </div>`
           : '';
 
@@ -2795,7 +2922,7 @@ const outboundPinHtml = ((outbound || legacyDriver) && !isCompleted && (!outboun
           ? `<div class="mt-2 p-2.5 rounded-xl bg-[#F2F8F0] border border-[#95C28E] flex flex-wrap items-center justify-between gap-2 text-xs">
                <div>
                  <div class="font-bold text-[#132E1A]">🚚 ขาไป (OUTBOUND • ${outbound?.delivery_code || 'OUT'})</div>
-                 <div class="text-gray-600">คนขับส่งมอบ: <b>${outbound?.driver_name || legacyDriver?.name || 'กำลังค้นหาคนขับ'}</b> • สถานะ: <b>${translateDeliveryStatus(outbound?.status || 'SEARCHING_DRIVER')}</b></div>
+                 <div class="text-gray-600">คนขับส่งมอบ: <b>${escapeHtml(outbound?.driver_name || legacyDriver?.name || 'กำลังค้นหาคนขับ')}</b> • สถานะ: <b>${translateDeliveryStatus(outbound?.status || 'SEARCHING_DRIVER')}</b></div>
                </div>
              </div>`
           : '';
@@ -2804,7 +2931,7 @@ const outboundPinHtml = ((outbound || legacyDriver) && !isCompleted && (!outboun
           ? `<div class="mt-2 p-3 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                <div class="space-y-0.5">
                  <div class="font-bold text-blue-950">🔄 ขากลับ (RETURN • ${ret.delivery_code || 'RET'}) • สถานะ: ${translateDeliveryStatus(ret.status)}</div>
-                 <div class="text-blue-900">คนขับรับคืน: <b>${ret.driver_name || 'กำลังค้นหาคนขับในรัศมี ' + (ret.search_radius_km || 2) + ' กม.'}</b> | ค่าขนส่งขากลับ: <b>${Number(ret.fare || 0).toLocaleString()}</b> บาท</div>
+                 <div class="text-blue-900">คนขับรับคืน: <b>${escapeHtml(ret.driver_name || 'กำลังค้นหาคนขับในรัศมี ' + (ret.search_radius_km || 2) + ' กม.')}</b> | ค่าขนส่งขากลับ: <b>${Number(ret.fare || 0).toLocaleString()}</b> บาท</div>
                  ${ret.penalty_stopped_at ? `<div class="text-emerald-800 font-semibold">✅ หยุดคิดค่าปรับคืนล่าช้าแล้วเมื่อ: ${new Date(ret.penalty_stopped_at).toLocaleString('th-TH')}</div>` : ''}
                </div>
              </div>`
@@ -2825,9 +2952,9 @@ const outboundPinHtml = ((outbound || legacyDriver) && !isCompleted && (!outboun
                 <span class="font-bold text-sm text-[#19381B]">${r.request_code}</span>
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.status === 'คืนไม่ครบหรือชำรุด' ? 'bg-red-100 text-red-800' : 'bg-[#D8F3DC] text-[#1B4332]'}">${r.status}</span>
               </div>
-              <div class="font-semibold text-sm sm:text-base">${(r.borrow_request_items || []).map(x => `${x.items?.name || '-'} (ขอ ${x.requested_qty} ชิ้น${x.approved_qty ? ` / อนุมัติ ${x.approved_qty} ชิ้น` : ''})`).join(', ') || '-'}</div>
-              <div class="text-xs text-gray-600">รับวันที่: ${r.pickup_date} | คืนวันที่: ${r.return_date} | สถานที่: ${r.usage_location}</div>
-              ${r.rejection_reason ? `<div class="text-xs text-red-600">เหตุผล: ${r.rejection_reason}</div>` : ''}
+              <div class="font-semibold text-sm sm:text-base">${(r.borrow_request_items || []).map(x => `${escapeHtml(x.items?.name || '-')} (ขอ ${x.requested_qty} ชิ้น${x.approved_qty ? ` / อนุมัติ ${x.approved_qty} ชิ้น` : ''})`).join(', ') || '-'}</div>
+              <div class="text-xs text-gray-600">รับวันที่: ${r.pickup_date} | คืนวันที่: ${r.return_date} | สถานที่: ${escapeHtml(r.usage_location)}</div>
+              ${r.rejection_reason ? `<div class="text-xs text-red-600">เหตุผล: ${escapeHtml(r.rejection_reason)}</div>` : ''}
               ${penaltyBannerHtml}
               ${returnSummary}
               ${outboundPinHtml}
@@ -2852,37 +2979,75 @@ const outboundPinHtml = ((outbound || legacyDriver) && !isCompleted && (!outboun
 
       const req = borrowRequests.find(r => r.id === reqId);
       if (!req) return;
-      if (!['รอผู้ใหญ่บ้านตรวจสอบ', 'ผ่านการรับรองจากหมู่บ้านต้นทาง', 'รอผู้ดูแลอนุมัติ'].includes(req.status)) {
+      if (!BORROW_PENDING_APPROVAL_STATUSES.includes(req.status)) {
         showToast(`ไม่สามารถยกเลิกคำขอได้ เนื่องจากสถานะปัจจุบันคือ "${req.status}"`, 'warning');
         await loadAllData();
         return;
       }
 
-      const { error: reqErr } = await sb
+      const { data: cancelledRows, error: reqErr } = await sb
         .from('borrow_requests')
         .update({ status: 'ยกเลิกคำขอ' })
-        .eq('id', reqId);
+        .eq('id', reqId)
+        .in('status', BORROW_PENDING_APPROVAL_STATUSES)
+        .select('id');
 
       if (reqErr) {
         showToast('ยกเลิกคำขอไม่สำเร็จ: ' + reqErr.message, 'error');
         return;
       }
+      if (!cancelledRows || cancelledRows.length === 0) {
+        showToast('คำขอนี้ถูกดำเนินการไปแล้ว ไม่สามารถยกเลิกได้', 'warning');
+        await loadAllData();
+        return;
+      }
 for (const ri of (req.borrow_request_items || [])) {
         const targetItemId = ri.item_id || ri.items?.id;
         if (targetItemId) {
-          const latestItem = await getLatestItemForBorrow(targetItemId);
-          const curReserved = latestItem?.reserved_qty ?? (ri.items?.reserved_qty || 0);
           const releaseQty = ri.approved_qty || ri.requested_qty || 0;
-          await sb
-            .from('items')
-            .update({ reserved_qty: Math.max(0, curReserved - releaseQty) })
-            .eq('id', targetItemId);
+          const rel = await adjustItemStock(targetItemId, { reserved: -releaseQty });
+          if (!rel.ok) console.error('คืนยอดจองไม่สำเร็จ', targetItemId, rel.error);
         }
       }
       await logAudit('ยกเลิกคำขอยืม', 'borrow_requests', req.request_code, {});
       await loadAllData();
       showToast('ยกเลิกคำขอยืมเรียบร้อยแล้ว', 'info');
     }
+
+// ยอดที่ต้องชำระของคำขอ 1 ใบ
+function getRequestCharges(req) {
+  const parsed = parseLogisticsFromLocation(req.usage_location || '');
+  const { outbound, ret } = getBorrowDeliveries(req.id);
+  const info = Array.isArray(req.returns) ? req.returns[0] : req.returns;
+  const voided = ['ยกเลิกคำขอ', 'ปฏิเสธคำขอ'].includes(req.status);
+  const borrowFee = voided ? 0 : FLAT_BORROW_FEE;
+  const delivery = voided ? 0 : Number(outbound ? outbound.fare || 0 : parsed?.fee || 0) + Number(ret?.fare || 0);
+  const total = borrowFee + delivery + Number(info?.repair_fee || 0);
+  const paid = Number(req.paid_amount || 0);
+  return { borrowFee, total, paid, due: Math.max(0, total - paid) };
+}
+
+async function confirmPaymentReceived(reqId) {
+  const req = borrowRequests.find(r => String(r.id) === String(reqId));
+  if (!req) return;
+  const { total, due } = getRequestCharges(req);
+  const ok = await openCustomDialog({
+    title: 'ยืนยันรับเงิน',
+    message: `ได้รับเงิน ${due.toLocaleString()} บาท สำหรับคำขอ ${req.request_code} แล้วใช่หรือไม่?`,
+    confirmText: 'ยืนยันรับเงินแล้ว'
+  });
+  if (!ok) return;
+  const { data, error } = await sb.from('borrow_requests')
+    .update({ paid_amount: total, paid_at: new Date().toISOString() })
+    .eq('id', req.id).select();
+  if (error || !data?.length) {
+    showToast('บันทึกการรับเงินไม่สำเร็จ: ' + (error?.message || 'ไม่มีสิทธิ์แก้ไขคำขอนี้'), 'error');
+    return;
+  }
+  await logAudit('ยืนยันรับเงิน', 'borrow_requests', req.request_code, { amount: due });
+  await loadAllData();
+  showToast('บันทึกการรับเงินเรียบร้อยแล้ว', 'success');
+}
 
 function printBorrowRequest(reqId) {
       const req = borrowRequests.find(r => String(r.id) === String(reqId));
@@ -2911,19 +3076,15 @@ function printBorrowRequest(reqId) {
 
       const retInfo = Array.isArray(req.returns) ? req.returns[0] : req.returns;
       const repairFee = Number(retInfo?.repair_fee || 0);
-      const totalExpense = totalDeliveryFee + repairFee;
+      const charges = getRequestCharges(req);
+const totalExpense = charges.total;
 
       // สถานะการชำระเงินของผู้ยืม
-      let borrowerPaymentStatus = 'ไม่มีค่าใช้จ่าย (ยืมทรัพยากรส่วนรวมฟรี)';
-      if (totalExpense > 0) {
-        if (['คืนเรียบร้อย', 'คืนไม่ครบหรือชำรุด'].includes(req.status) || outbound?.status === 'COMPLETED' || ret?.status === 'COMPLETED') {
-          borrowerPaymentStatus = 'ชำระเงินเรียบร้อยแล้ว';
-        } else if (['อนุมัติแล้ว', 'กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'].includes(req.status)) {
-          borrowerPaymentStatus = 'รอชำระ / ชำระเมื่อรับบริการขนส่ง';
-        } else {
-          borrowerPaymentStatus = 'รอการอนุมัติคำขอยืม';
-        }
-      }
+      let borrowerPaymentStatus = 'ไม่มีค่าใช้จ่าย';
+if (charges.total > 0) {
+  borrowerPaymentStatus = charges.due === 0 ? 'ชำระเงินเรียบร้อยแล้ว'
+    : `ค้างชำระ ${charges.due.toLocaleString()} บาท (ชำระกับผู้ดูแลหมู่บ้านเจ้าของของ)`;
+}
 
       const rowsHtml = reqItems.map((ri, idx) => {
         const it = ri.items || {};
@@ -2933,7 +3094,7 @@ function printBorrowRequest(reqId) {
         const lostFee = Number(it.lost_fee_per_unit || 0).toLocaleString();
         return `<tr>
           <td class="center">${idx + 1}</td>
-          <td>${it.name || '-'}</td>
+          <td>${escapeHtml(it.name || '-')}</td>
           <td class="center">${reqQty}</td>
           <td class="center">${appQty}</td>
           <td class="right">ซ่อม ${dmgFee} / หาย ${lostFee}</td>
@@ -3009,10 +3170,10 @@ function printBorrowRequest(reqId) {
     </div>
 
     <div class="meta-card">
-      <div><b>ผู้ขอยืม:</b> ${req.profiles?.full_name || '-'} (${req.profiles?.member_code || '-'}) | <b>เบอร์โทรศัพท์:</b> ${req.contact_phone || '-'}</div>
-      <div><b>หมู่บ้านต้นทาง:</b> ${req.origin?.name || '-'} | <b>หมู่บ้านเจ้าของทรัพยากร:</b> ${req.owner?.name || '-'}</div>
+      <div><b>ผู้ขอยืม:</b> ${escapeHtml(req.profiles?.full_name || '-')} (${escapeHtml(req.profiles?.member_code || '-')}) | <b>เบอร์โทรศัพท์:</b> ${escapeHtml(req.contact_phone || '-')}</div>
+      <div><b>หมู่บ้านต้นทาง:</b> ${escapeHtml(req.origin?.name || '-')} | <b>หมู่บ้านเจ้าของทรัพยากร:</b> ${escapeHtml(req.owner?.name || '-')}</div>
       <div><b>วันที่รับของ:</b> ${req.pickup_date || '-'} | <b>วันที่กำหนดคืน:</b> ${req.return_date || '-'}</div>
-      <div><b>สถานที่นำไปใช้งาน:</b> ${cleanLoc || '-'}</div>
+      <div><b>สถานที่นำไปใช้งาน:</b> ${escapeHtml(cleanLoc || '-')}</div>
     </div>
 
     <table>
@@ -3039,7 +3200,7 @@ function printBorrowRequest(reqId) {
 
     <div class="summary-box">
       <div style="font-weight:700;color:#1B4332;margin-bottom:4px;">สรุปค่าบริการและค่าใช้จ่ายของผู้ขอยืม</div>
-      <div class="summary-row"><span>1. ค่าบริการยืมทรัพยากรส่วนรวมชุมชน:</span><span>0.00 บาท (บริการฟรี)</span></div>
+      <div class="summary-row"><span>1. ค่าบริการยืมทรัพยากรส่วนรวมชุมชน:</span><span>${charges.borrowFee.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span></div>
       <div class="summary-row"><span>2. ค่าบริการขนส่งชุมชนรวม:</span><span>${deliveryFeeBreakdown}</span></div>
       <div class="summary-row"><span>3. ค่าซ่อมแซม / ค่าปรับ (ตามผลตรวจรับคืน):</span><span>${repairFee.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span></div>
       <div class="summary-row summary-total"><span>รวมยอดชำระสุทธิทั้งสิ้น:</span><span>${totalExpense.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span></div>
@@ -3052,12 +3213,12 @@ function printBorrowRequest(reqId) {
     <div class="sign">
       <div>
         <div class="sign-line"></div>
-        <div>(${req.profiles?.full_name || '............................................'})</div>
+        <div>(${escapeHtml(req.profiles?.full_name || '............................................')})</div>
         <div style="color:#4B5563;">ผู้ขอยืม / ผู้ชำระเงิน</div>
       </div>
       <div>
         <div class="sign-line"></div>
-        <div>(${currentProfile?.full_name || '............................................'})</div>
+        <div>(${escapeHtml(currentProfile?.full_name || '............................................')})</div>
         <div style="color:#4B5563;">ผู้ดูแลระบบ / ผู้รับเงินและตรวจรับ</div>
       </div>
     </div>
@@ -3130,7 +3291,7 @@ function renderAdminRequestsList() {
           : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-800 border border-blue-200">ยืมข้ามหมู่บ้าน</span>';
 
         let actionBtns = '';
-        if (['รอผู้ใหญ่บ้านตรวจสอบ', 'ผ่านการรับรองจากหมู่บ้านต้นทาง', 'รอผู้ดูแลอนุมัติ'].includes(r.status)) {
+        if (BORROW_PENDING_APPROVAL_STATUSES.includes(r.status)) {
           if (isOwnerAdmin) {
             actionBtns =
               '<button type="button" onclick="decideBorrowRequestDirect(\'' + r.id + '\', true)" class="btn-primary px-3 py-2 rounded-lg text-xs font-semibold">✅ ตรวจสอบและอนุมัติ</button>' +
@@ -3142,13 +3303,19 @@ function renderAdminRequestsList() {
           if (isOwnerAdmin) {
             actionBtns = '<button type="button" onclick="openLogisticsModal(\'' + r.id + '\', \'handover\')" class="btn-secondary px-3 py-2 rounded-lg text-xs font-bold">🚚 บันทึกส่งมอบสิ่งของ</button>';
           }
-        } else if (['กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'].includes(r.status)) {
+        } else if (BORROW_ACTIVE_STATUSES.includes(r.status)) {
           if (isOwnerAdmin) {
             actionBtns = '<button type="button" onclick="openLogisticsModal(\'' + r.id + '\', \'return\')" class="btn-primary px-3 py-2 rounded-lg text-xs font-bold">📥 บันทึกตรวจรับคืน</button>';
           }
         }
 
-        const itemsText = (r.borrow_request_items || []).map(x => (x.items?.name || '-') + ' (' + x.requested_qty + ' ชิ้น)').join(', ') || '-';
+        const pay = getRequestCharges(r);
+if (isOwnerAdmin && !BORROW_PENDING_APPROVAL_STATUSES.includes(r.status) && pay.total > 0) {
+  actionBtns += pay.due > 0
+    ? '<button type="button" onclick="confirmPaymentReceived(\'' + r.id + '\')" class="btn-primary px-3 py-2 rounded-lg text-xs font-bold">💵 รับเงินแล้ว (' + pay.due.toLocaleString() + ' บาท)</button>'
+    : '<span class="px-3 py-2 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold">✅ ชำระแล้ว</span>';
+}
+const itemsText = (r.borrow_request_items || []).map(x => (x.items?.name || '-') + ' (' + x.requested_qty + ' ชิ้น)').join(', ') || '-';
         const badgeClass = r.status === 'คืนไม่ครบหรือชำรุด' ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-900';
 
         return (
@@ -3172,51 +3339,7 @@ function renderAdminRequestsList() {
         );
       }).join('');
     }
-window.toggleAdminStatusDropdown = function (e) {
-      if (e) e.stopPropagation();
-      const menu = document.getElementById('adminStatusDropdownMenu');
-      const btn = document.getElementById('adminStatusDropdownBtn');
-      const arrow = document.getElementById('adminStatusDropdownArrow');
-      if (!menu || !btn) return;
-      const willOpen = menu.classList.contains('hidden');
-      menu.classList.toggle('hidden', !willOpen);
-      btn.setAttribute('aria-expanded', String(willOpen));
-      if (arrow) arrow.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-    };
-
-    window.syncAdminStatusDropdownUI = function (val) {
-      const targetVal = String(val || '');
-      const labelEl = document.getElementById('adminStatusDropdownLabel');
-      const menu = document.getElementById('adminStatusDropdownMenu');
-      const btn = document.getElementById('adminStatusDropdownBtn');
-      const arrow = document.getElementById('adminStatusDropdownArrow');
-
-      document.querySelectorAll('#adminStatusDropdownMenu .status-select-option').forEach(opt => {
-        const isMatch = String(opt.getAttribute('data-status-val') || '') === targetVal;
-        opt.classList.toggle('is-selected', isMatch);
-        if (isMatch && labelEl) {
-          labelEl.textContent = opt.textContent.trim();
-        }
-      });
-
-      if (menu) menu.classList.add('hidden');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-      if (arrow) arrow.style.transform = 'rotate(0deg)';
-    };
-
-    window.selectAdminStatusOption = function (val, labelText) {
-      const selectEl = document.getElementById('adminRequestsStatusFilter');
-      const labelEl = document.getElementById('adminStatusDropdownLabel');
-      if (labelEl) labelEl.textContent = labelText;
-      if (selectEl) {
-        selectEl.value = val;
-      }
-     window.syncAdminStatusDropdownUI(val);
-      if (typeof renderAdminRequestsList === 'function') {
-        renderAdminRequestsList();
-      }
-    };
-window.renderDynamicCustomSelect = function (selectId) {
+    window.renderDynamicCustomSelect = function (selectId) {
       const selectEl = document.getElementById(selectId);
       if (!selectEl) return;
 
@@ -3241,11 +3364,10 @@ window.renderDynamicCustomSelect = function (selectId) {
       const labelId = 'customSelectLabel-' + selectId;
       const arrowId = 'customSelectArrow-' + selectId;
 
+      // ค่าตัวเลือกส่งผ่าน data attribute (ไม่ฝังลงในสตริง JS) และ escape ข้อความทุกจุด
       const optionsHtml = options.map(opt => {
         const isSel = String(opt.value) === String(selectEl.value);
-        const safeVal = String(opt.value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        const safeText = opt.textContent.trim().replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        return `<button type="button" onclick="window.selectDynamicCustomOption('${selectId}', '${safeVal}')" class="status-select-option ${isSel ? 'is-selected' : ''}" data-status-val="${opt.value.replace(/"/g, '&quot;')}"><span>${safeText}</span></button>`;
+        return `<button type="button" onclick="window.selectDynamicCustomOption('${selectId}', this.dataset.statusVal)" class="status-select-option ${isSel ? 'is-selected' : ''}" data-status-val="${escapeHtml(opt.value)}"><span>${escapeHtml(opt.textContent.trim())}</span></button>`;
       }).join('');
 
       let uiBox = document.getElementById('customSelectUi-' + selectId);
@@ -3257,7 +3379,7 @@ window.renderDynamicCustomSelect = function (selectId) {
 
       uiBox.innerHTML = `
         <button type="button" id="${btnId}" onclick="window.toggleDynamicCustomDropdown(event, '${selectId}')" aria-expanded="false" class="status-select-btn">
-          <span id="${labelId}" class="truncate">${currentLabel}</span>
+          <span id="${labelId}" class="truncate">${escapeHtml(currentLabel)}</span>
           <span id="${arrowId}" class="text-xs text-[#2D6A4F] transition-transform shrink-0">▼</span>
         </button>
         <div id="${menuId}" class="status-select-menu hidden">${optionsHtml}</div>
@@ -3309,17 +3431,6 @@ window.renderDynamicCustomSelect = function (selectId) {
       }
     });
 
-    document.addEventListener('click', function (e) {
-      const wrap = document.getElementById('adminStatusDropdownWrap');
-      if (wrap && !wrap.contains(e.target)) {
-        const menu = document.getElementById('adminStatusDropdownMenu');
-        const btn = document.getElementById('adminStatusDropdownBtn');
-        const arrow = document.getElementById('adminStatusDropdownArrow');
-        if (menu) menu.classList.add('hidden');
-        if (btn) btn.setAttribute('aria-expanded', 'false');
-        if (arrow) arrow.style.transform = 'rotate(0deg)';
-      }
-    });
     function renderAdminPanel() {
       if (!currentProfile || !['village_admin', 'super_admin'].includes(currentProfile.role)) return;
       switchAdminSubTab(currentAdminSubTab);
@@ -3332,10 +3443,10 @@ window.renderDynamicCustomSelect = function (selectId) {
           <tbody class="divide-y">
             ${vMembers.map(m => `
               <tr>
-                <td class="p-2.5 font-bold">${m.member_code || '-'}</td>
-                <td class="p-2.5">${m.full_name}</td>
-                <td class="p-2.5">${m.phone}</td>
-                <td class="p-2.5">${m.house_number} (${m.villages?.name || '-'})</td>
+                <td class="p-2.5 font-bold">${escapeHtml(m.member_code || '-')}</td>
+                <td class="p-2.5">${escapeHtml(m.full_name)}</td>
+                <td class="p-2.5">${escapeHtml(m.phone)}</td>
+                <td class="p-2.5">${escapeHtml(m.house_number)} (${escapeHtml(m.villages?.name || '-')})</td>
                 <td class="p-2.5">${m.is_verified ? '✅ ยืนยันแล้ว' : '⏳ รอยืนยัน'}</td>
                 <td class="p-2.5">${!m.is_verified ? `<button type="button" onclick="verifyMember('${m.id}')" class="btn-primary px-3 py-1 rounded-lg">ยืนยันสมาชิก</button>` : '-'}</td>
               </tr>
@@ -3352,7 +3463,7 @@ window.renderDynamicCustomSelect = function (selectId) {
           <tbody class="divide-y">
             ${vItems.map(it => `
               <tr>
-                <td class="p-2.5 font-semibold">${it.name}</td>
+                <td class="p-2.5 font-semibold">${escapeHtml(it.name)}</td>
                 <td class="p-2.5 font-bold">${it.total_qty}</td>
                 <td class="p-2.5 text-emerald-700 font-bold">${getAvailableQty(it)}</td>
                 <td class="p-2.5 text-amber-700">${it.reserved_qty || 0}</td>
@@ -3387,7 +3498,7 @@ async function decideBorrowRequestDirect(reqId, approve) {
         return;
       }
 
-      if (!['รอผู้ใหญ่บ้านตรวจสอบ', 'ผ่านการรับรองจากหมู่บ้านต้นทาง', 'รอผู้ดูแลอนุมัติ'].includes(req.status)) {
+      if (!BORROW_PENDING_APPROVAL_STATUSES.includes(req.status)) {
         showToast(`คำขอนี้ไม่อยู่ในสถานะรออนุมัติแล้ว (สถานะปัจจุบัน: ${req.status})`, 'warning');
         await loadAllData();
         return;
@@ -3412,23 +3523,27 @@ async function decideBorrowRequestDirect(reqId, approve) {
         }
         const cleanReason = String(reason).trim();
 
-        const { error } = await sb
+        const { data: rejectedRows, error } = await sb
           .from('borrow_requests')
           .update({ status: 'ปฏิเสธคำขอ', rejection_reason: cleanReason })
-          .eq('id', reqId);
+          .eq('id', reqId)
+          .in('status', BORROW_PENDING_APPROVAL_STATUSES)
+          .select('id');
         if (error) {
           showToast('ปฏิเสธคำขอไม่สำเร็จ: ' + error.message, 'error');
+          return;
+        }
+        if (!rejectedRows || rejectedRows.length === 0) {
+          showToast('คำขอนี้ถูกดำเนินการไปแล้ว (อาจถูกยกเลิกหรืออนุมัติก่อนหน้านี้)', 'warning');
+          await loadAllData();
           return;
         }
 
         for (const ri of reqItems) {
           const targetItemId = ri.item_id || ri.items?.id;
           if (targetItemId) {
-            const latestItem = await getLatestItemForBorrow(targetItemId);
-            const currentReserved = latestItem?.reserved_qty ?? (ri.items?.reserved_qty || 0);
-            await sb.from('items').update({
-              reserved_qty: Math.max(0, currentReserved - (ri.requested_qty || 0))
-            }).eq('id', targetItemId);
+            const rel = await adjustItemStock(targetItemId, { reserved: -(ri.requested_qty || 0) });
+            if (!rel.ok) console.error('คืนยอดจองไม่สำเร็จ', targetItemId, rel.error);
           }
         }
         await sb.from('approvals').upsert(
@@ -3465,14 +3580,15 @@ async function decideBorrowRequestDirect(reqId, approve) {
           return;
         }
         const diff = ri.requested_qty - approvedQty;
-        await sb.from('borrow_request_items').update({ approved_qty: approvedQty }).eq('id', ri.id);
+        const { error: apprQtyErr } = await sb.from('borrow_request_items').update({ approved_qty: approvedQty }).eq('id', ri.id);
+        if (apprQtyErr) {
+          showToast('บันทึกจำนวนที่อนุมัติไม่สำเร็จ: ' + apprQtyErr.message, 'error');
+          return;
+        }
         const targetItemId = ri.item_id || ri.items?.id;
         if (diff > 0 && targetItemId) {
-          const latestItem = await getLatestItemForBorrow(targetItemId);
-          const currentReserved = latestItem?.reserved_qty ?? (ri.items?.reserved_qty || 0);
-          await sb.from('items').update({
-            reserved_qty: Math.max(0, currentReserved - diff)
-          }).eq('id', targetItemId);
+          const rel = await adjustItemStock(targetItemId, { reserved: -diff });
+          if (!rel.ok) console.error('คืนยอดจองส่วนต่างไม่สำเร็จ', targetItemId, rel.error);
         }
         totalApproved = approvedQty;
       } else {
@@ -3488,12 +3604,19 @@ async function decideBorrowRequestDirect(reqId, approve) {
         }
       }
 
-      const { error } = await sb
+      const { data: approvedRows, error } = await sb
         .from('borrow_requests')
         .update({ status: 'อนุมัติแล้ว', rejection_reason: null })
-        .eq('id', reqId);
+        .eq('id', reqId)
+        .in('status', BORROW_PENDING_APPROVAL_STATUSES)
+        .select('id');
       if (error) {
         showToast('อนุมัติคำขอไม่สำเร็จ: ' + error.message, 'error');
+        return;
+      }
+      if (!approvedRows || approvedRows.length === 0) {
+        showToast('คำขอนี้ถูกดำเนินการไปแล้ว (อาจถูกยกเลิกก่อนอนุมัติ) กรุณาตรวจสอบสถานะล่าสุด', 'warning');
+        await loadAllData();
         return;
       }
       await sb.from('approvals').upsert(
@@ -3511,8 +3634,8 @@ async function decideBorrowRequestDirect(reqId, approve) {
       showToast('อนุมัติคำขอยืมเรียบร้อยแล้ว', 'success');
     }
 
-    function processStep1(reqId, approve) { return decideBorrowRequestDirect(reqId, approve); }
-    function processStep2(reqId, approve) { return decideBorrowRequestDirect(reqId, approve); }
+    
+    
 
 function openLogisticsModal(reqId, mode) {
       if (!currentProfile || !['village_admin', 'super_admin'].includes(currentProfile.role)) {
@@ -3607,15 +3730,9 @@ function openLogisticsModal(reqId, mode) {
               throw new Error('อัปเดตจำนวนส่งมอบไม่สำเร็จ: ' + briHandErr.message);
             }
             if (ri.items?.id) {
-              const latestItem = await getLatestItemForBorrow(ri.items.id);
-              const curReserved = latestItem?.reserved_qty ?? (ri.items.reserved_qty || 0);
-              const curBorrowed = latestItem?.borrowed_qty ?? (ri.items.borrowed_qty || 0);
-              const { error: itemHandErr } = await sb.from('items').update({
-                reserved_qty: Math.max(0, curReserved - qty),
-                borrowed_qty: curBorrowed + qty
-              }).eq('id', ri.items.id);
-              if (itemHandErr) {
-                throw new Error('อัปเดตยอดยืมคลังไม่สำเร็จ: ' + itemHandErr.message);
+              const handStock = await adjustItemStock(ri.items.id, { reserved: -qty, borrowed: qty });
+              if (!handStock.ok) {
+                throw new Error('อัปเดตยอดยืมคลังไม่สำเร็จ: ' + (handStock.error?.message || ''));
               }
             }
           }
@@ -3635,7 +3752,7 @@ function openLogisticsModal(reqId, mode) {
           await logAudit('บันทึกส่งมอบ', 'borrow_requests', req.request_code, { receiver, qty: totalHanded });
           showToast('บันทึกส่งมอบเรียบร้อยแล้ว', 'success');
         } else {
-          if (!['กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'].includes(req.status)) {
+          if (!BORROW_ACTIVE_STATUSES.includes(req.status)) {
             showToast(`ไม่สามารถบันทึกตรวจรับคืนได้ เนื่องจากคำขออยู่ในสถานะ "${req.status}"`, 'warning');
             return;
           }
@@ -3679,17 +3796,9 @@ function openLogisticsModal(reqId, mode) {
             }
 
             if (ri.items?.id) {
-              const latestItem = await getLatestItemForBorrow(ri.items.id);
-              const curBorrowed = latestItem?.borrowed_qty ?? (ri.items.borrowed_qty || 0);
-              const curDamaged = latestItem?.damaged_qty ?? (ri.items.damaged_qty || 0);
-              const curTotal = latestItem?.total_qty ?? (ri.items.total_qty || 0);
-              const { error: itemErr } = await sb.from('items').update({
-                borrowed_qty: Math.max(0, curBorrowed - bQty),
-                damaged_qty: curDamaged + takeDmg,
-                total_qty: Math.max(0, curTotal - takeLost)
-              }).eq('id', ri.items.id);
-              if (itemErr) {
-                throw new Error('อัปเดตสต็อกคลังไม่สำเร็จ: ' + itemErr.message);
+              const retStock = await adjustItemStock(ri.items.id, { borrowed: -bQty, damaged: takeDmg, total: -takeLost });
+              if (!retStock.ok) {
+                throw new Error('อัปเดตสต็อกคลังไม่สำเร็จ: ' + (retStock.error?.message || ''));
               }
             }
           }
@@ -3711,7 +3820,10 @@ function openLogisticsModal(reqId, mode) {
           const { ret: activeRetDel } = getBorrowDeliveries(reqId);
           if (activeRetDel && activeRetDel.status !== 'COMPLETED' && activeRetDel.status !== 'CANCELLED') {
             if (activeRetDel.driver_id) {
-              await confirmDeliveryCompletedAndRecordEarning(activeRetDel.id, true);
+              const closedOk = await confirmDeliveryCompletedAndRecordEarning(activeRetDel.id, true);
+              if (!closedOk) {
+                showToast('บันทึกตรวจรับคืนแล้ว แต่ปิดงานขนส่ง/บันทึกรายได้คนขับไม่สำเร็จ กรุณากดปิดงานซ้ำในแท็บขนส่ง', 'warning');
+              }
             } else {
               await sb.from('deliveries').update({
                 status: 'CANCELLED',
@@ -3861,7 +3973,7 @@ function openLogisticsModal(reqId, mode) {
       const returnedCount = borrowRequests.filter(r => r.status === 'คืนเรียบร้อย').length;
       document.getElementById('repBorrows').textContent = `${borrowRequests.length} / ${returnedCount}`;
       const today = getTodayLocalISO();
-      const overdue = borrowRequests.filter(r => ['กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'].includes(r.status) && r.return_date < today).length;
+      const overdue = borrowRequests.filter(r => BORROW_ACTIVE_STATUSES.includes(r.status) && r.return_date < today).length;
       document.getElementById('repOverdue').textContent = overdue;
 
       const counts = {};
@@ -3883,14 +3995,14 @@ function openLogisticsModal(reqId, mode) {
         const coordBadge = hasCoords
           ? `<a href="https://www.google.com/maps?q=${v.lat},${v.lng}" target="_blank" rel="noopener" class="text-[11px] text-[#2D6A4F] underline ml-1">📍 ${Number(v.lat).toFixed(4)}, ${Number(v.lng).toFixed(4)}</a>`
           : `<span class="text-[11px] text-amber-600 ml-1">(ยังไม่ระบุพิกัด)</span>`;
-        return `<div class="flex justify-between items-center p-2 rounded-lg bg-[#FAF8F5]"><span>${v.name} (หมู่ ${v.moo})${coordBadge}</span><span>${vItems.length} รายการ (รวม <b>${tot}</b> ชิ้น)</span></div>`;
+        return `<div class="flex justify-between items-center p-2 rounded-lg bg-[#FAF8F5]"><span>${escapeHtml(v.name)} (หมู่ ${v.moo})${coordBadge}</span><span>${vItems.length} รายการ (รวม <b>${tot}</b> ชิ้น)</span></div>`;
       }).join('') || '<p class="text-gray-500 text-xs">ยังไม่มีข้อมูลหมู่บ้าน</p>';
 
       const vCoordsBox = document.getElementById('villageCoordsList');
       if (vCoordsBox) {
         vCoordsBox.innerHTML = villages.map(v => `
           <div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-[#FAF8F5] border border-[#E6EFE3]">
-            <div class="font-semibold text-[#132E1A]">${v.code || ''} ${v.name} (หมู่ ${v.moo})</div>
+            <div class="font-semibold text-[#132E1A]">${v.code || ''} ${escapeHtml(v.name)} (หมู่ ${v.moo})</div>
             <div class="flex flex-wrap items-center gap-1.5">
               <input id="editLat-${v.id}" type="number" step="any" value="${v.lat ?? ''}" placeholder="ละติจูด" class="w-28 px-2 py-1 rounded-lg border text-xs bg-white" />
               <input id="editLng-${v.id}" type="number" step="any" value="${v.lng ?? ''}" placeholder="ลองจิจูด" class="w-28 px-2 py-1 rounded-lg border text-xs bg-white" />
@@ -3908,9 +4020,9 @@ function openLogisticsModal(reqId, mode) {
           <tbody class="divide-y">
             ${profiles.map(p => `
               <tr>
-                <td class="p-2.5 font-bold">${p.member_code || '-'}</td>
-                <td class="p-2.5">${p.full_name}</td>
-                <td class="p-2.5">${p.villages?.name || '-'}</td>
+                <td class="p-2.5 font-bold">${escapeHtml(p.member_code || '-')}</td>
+                <td class="p-2.5">${escapeHtml(p.full_name)}</td>
+                <td class="p-2.5">${escapeHtml(p.villages?.name || '-')}</td>
                 <td class="p-2.5 font-semibold">${p.role}</td>
                 <td class="p-2.5">
                   <select onchange="changeUserRole('${p.id}', this.value)" class="border rounded-lg px-2 py-1">
@@ -4051,7 +4163,9 @@ function openLogisticsModal(reqId, mode) {
     // 9. NOTIFICATIONS, AUDIT LOGS & NAVIGATION HELPERS
     // =========================================================================
     async function sendNotification(userId, type, title, message) {
-      await sb.from('notifications').insert({ user_id: userId, notif_type: type, title, message });
+      const { error } = await sb.from('notifications').insert({ user_id: userId, notif_type: type, title, message });
+      if (error) console.warn('sendNotification:', error.message);
+      return !error;
     }
 
     async function logAudit(action, entityType, entityId, details) {
@@ -4096,25 +4210,25 @@ function openLogisticsModal(reqId, mode) {
       list.innerHTML = listData.map(n => `
         <div onclick="openNotifTarget('${n.id}')" class="p-3.5 cursor-pointer hover:bg-gray-50 transition ${n.is_read ? 'bg-white' : 'bg-[#D8F3DC]/45'}">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-xs text-[#1B4332]">${n.title}</span>
+            <span class="font-semibold text-xs text-[#1B4332]">${escapeHtml(n.title)}</span>
             ${!n.is_read ? '<span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>' : ''}
           </div>
-          <div class="text-xs text-gray-600 mt-1">${n.message}</div>
+          <div class="text-xs text-gray-600 mt-1">${escapeHtml(n.message)}</div>
           <div class="text-[10px] text-gray-400 mt-1">${new Date(n.created_at).toLocaleString('th-TH')}</div>
         </div>
       `).join('');
     }
-async function scanDueNotifications() {
+async function scanDueNotifications(silent = false) {
       if (!currentUser || !currentProfile) {
+        if (silent) return;
         showToast('กรุณาเข้าสู่ระบบก่อนตรวจสอบกำหนดคืนครับ', 'warning');
         return;
       }
 
       const todayStr = getTodayLocalISO();
-      const baseDate = new Date(todayStr + 'T00:00:00');
+      const baseDate = new Date(todayStr + 'T00:00:00+07:00');
       const addDaysISO = (days) => {
-        const d = new Date(baseDate.getTime() + days * 86400000);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return toLocalISODate(baseDate.getTime() + days * 86400000);
       };
       const d1Str = addDaysISO(1);
       const d3Str = addDaysISO(3);
@@ -4122,7 +4236,7 @@ async function scanDueNotifications() {
 
       const activeReqs = (borrowRequests || []).filter(r =>
         r.borrower_id === currentProfile.id &&
-        ['กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'].includes(r.status) &&
+        BORROW_ACTIVE_STATUSES.includes(r.status) &&
         r.return_date
       );
 
@@ -4132,11 +4246,19 @@ async function scanDueNotifications() {
         let title = '';
         let message = '';
 
+        const retTrip = getBorrowDeliveries(r.id).ret;
+        const alreadyPickedUp = Boolean(retTrip?.penalty_stopped_at || retTrip?.picked_up_at);
+        if (alreadyPickedUp) continue;
+
         if (r.return_date < todayStr) {
           notifType = 'overdue';
           title = 'เกินกำหนดคืนทรัพยากรชุมชน';
           message = `คำขอ ${r.request_code} เลยกำหนดคืนวันที่ ${r.return_date} แล้ว กรุณากด "แจ้งคืนสินค้า" ทันทีเพื่อลดค่าปรับสะสม`;
-        } else if (r.return_date === d1Str || r.return_date === todayStr) {
+        } else if (r.return_date === todayStr) {
+          notifType = 'due_soon';
+          title = 'ครบกำหนดคืนวันนี้';
+          message = `คำขอ ${r.request_code} ครบกำหนดคืนวันนี้ (${r.return_date}) กรุณาแจ้งคืนสินค้า`;
+        } else if (r.return_date === d1Str) {
           notifType = 'due_soon';
           title = 'แจ้งเตือนล่วงหน้า 1 วัน: ใกล้ถึงกำหนดคืน';
           message = `คำขอ ${r.request_code} ครบกำหนดคืนวันที่ ${r.return_date} กรุณาเตรียมแจ้งคืนสินค้า`;
@@ -4159,14 +4281,14 @@ async function scanDueNotifications() {
           .eq('notif_type', notifType)
           .eq('title', title)
           .ilike('message', `%${String(r.request_code || '')}%`)
-          .gte('created_at', `${todayStr}T00:00:00.000Z`)
-          .lte('created_at', `${todayStr}T23:59:59.999Z`)
+          .gte('created_at', baseDate.toISOString())
+          .lt('created_at', new Date(baseDate.getTime() + 86400000).toISOString())
           .limit(1);
 
         const alreadyExists = Array.isArray(existingRows) && existingRows.length > 0;
 
         if (!alreadyExists) {
-          await sendNotification(currentUser.id, notifType, title, message);
+          if (!(await sendNotification(currentUser.id, notifType, title, message))) continue;
           createdCount += 1;
         }
       }
@@ -4183,7 +4305,7 @@ async function scanDueNotifications() {
 
       if (createdCount > 0) {
         showToast(`สร้างการแจ้งเตือนกำหนดคืน (ล่วงหน้า 7/3/1 วัน และเกินกำหนด) ${createdCount} รายการแล้ว`, 'warning');
-      } else {
+      } else if (!silent) {
         showToast('ตรวจสอบกำหนดคืน (7 วัน / 3 วัน / 1 วัน / เกินกำหนด) เรียบร้อยแล้ว', 'success');
       }
     }
@@ -4352,7 +4474,21 @@ function toggleNotifPanel() {
       const fundAmount = fare - driverEarning;
       return { fare, driverEarning, fundAmount };
     }
+// ค่าธรรมเนียมการยืมเหมาจ่ายต่อ 1 ใบคำขอ (ไม่รวมค่าขนส่งและค่าปรับ)
+    const FLAT_BORROW_FEE = 300;
 
+    function getBorrowFlatFeeFromLocation(locationStr) {
+      const m = String(locationStr || '').match(/\[ค่าธรรมเนียมการยืม:\s*([\d,]+(?:\.\d+)?)\s*บาท\]/);
+      if (m) return Number(m[1].replace(/,/g, '')) || 0;
+      // กรณีใบคำขอใหม่ที่ยังไม่มีแท็ก (หากต้องการบังคับ 300 บาททุกใบคำขอ สามารถ return FLAT_BORROW_FEE ได้)
+      return FLAT_BORROW_FEE;
+    }
+
+    function stripFeeTagsFromLocation(locationStr) {
+      return String(locationStr || '')
+        .replace(/\[ค่าธรรมเนียมการยืม:[^\]]*\]/g, '')
+        .trim();
+    }
     function parseLogisticsFromLocation(usageLocation = '') {
       const match = String(usageLocation || '').match(/\[รถขนส่งชุมชน:\s*([\d.]+)\s*กม\.\s*\|\s*ค่าบริการ\s*([\d,]+)\s*บาท\]/);
       if (!match) return null;
@@ -4457,11 +4593,27 @@ function toggleNotifPanel() {
       }));
     }
 
+    // ใครเห็นยอดแบ่งรายได้ของเที่ยวขนส่งได้บ้าง:
+    // ผู้ดูแล = ทุกเที่ยว | คนขับ = เที่ยวของตนเอง และเที่ยวที่เปิดรับงานอยู่ (ถ้าเป็นคนขับที่อนุมัติแล้ว) | ผู้ยืมทั่วไป = ไม่เห็น
+    function canSeeDeliveryMoney(d) {
+      if (!currentProfile) return false;
+      if (isApproverAccount()) return true;
+      if (d?.driver_id && String(d.driver_id) === String(currentProfile.id)) return true;
+      const me = typeof getMyDriverRecord === 'function' ? getMyDriverRecord() : null;
+      return Boolean(me?.approved && d?.status === 'SEARCHING_DRIVER');
+    }
+
     async function loadLogisticsJobs() {
+      // ข้อมูลรายได้คนขับ: ผู้ดูแล (isApproverAccount) เห็นทั้งหมด, คนขับเห็นเฉพาะของตนเอง, ผู้ยืมทั่วไปไม่ดึงข้อมูลนี้เลย
+      const earnQuery = isApproverAccount()
+        ? sb.from('driver_earnings').select('*').order('created_at', { ascending: false })
+        : (currentProfile
+            ? sb.from('driver_earnings').select('*').eq('driver_id', currentProfile.id).order('created_at', { ascending: false })
+            : Promise.resolve({ data: [], error: null }));
       const [legacyRes, delRes, earnRes, assignRes] = await Promise.all([
         sb.from('logistics_jobs').select('*'),
         sb.from('deliveries').select('*').order('created_at', { ascending: false }),
-        sb.from('driver_earnings').select('*').order('created_at', { ascending: false }),
+        earnQuery,
         sb.from('delivery_assignments').select('*').order('offered_at', { ascending: false }).limit(80)
       ]);
 
@@ -4495,7 +4647,9 @@ function toggleNotifPanel() {
             driver_name: drv?.full_name || null,
             driver_phone: drv?.phone || null,
             driver_member_code: drv?.member_code || null,
-            borrow_request: br || null
+            borrow_request: br || null,
+            // ซ่อนยอดแบ่งคนขับ/กองทุนจากผู้ที่ไม่มีสิทธิ์ (ผู้ยืมทั่วไป)
+            ...(canSeeDeliveryMoney(d) ? {} : { driver_earning: null, fund_amount: null })
           };
         });
       }
@@ -4590,7 +4744,7 @@ function toggleNotifPanel() {
         showToast('คุณไม่มีสิทธิ์แจ้งคืนคำขอยืมของผู้อื่น', 'error');
         return;
       }
-      if (!['กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'].includes(req.status)) {
+      if (!BORROW_ACTIVE_STATUSES.includes(req.status)) {
         showToast(`ไม่สามารถแจ้งคืนได้ เนื่องจากสถานะคำขอคือ "${req.status}"`, 'warning');
         return;
       }
@@ -4634,7 +4788,7 @@ function toggleNotifPanel() {
         showToast('คุณไม่มีสิทธิ์แจ้งคืนคำขอยืมของผู้อื่น', 'error');
         return;
       }
-      if (!['กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'].includes(req.status)) {
+      if (!BORROW_ACTIVE_STATUSES.includes(req.status)) {
         showToast(`ไม่สามารถแจ้งคืนได้ เนื่องจากสถานะคำขอคือ "${req.status}"`, 'warning');
         closeModal('returnRequestModal');
         return;
@@ -4872,8 +5026,8 @@ const borrowerId = del.borrow_request?.borrower_id;
       document.getElementById('otpPickupPhotoFile').value = '';
       document.getElementById('otpPickupInfo').innerHTML = `
         <div><b>รหัสงานขนส่ง:</b> ${del.delivery_code} (${del.delivery_type})</div>
-        <div><b>จุดรับสินค้า:</b> ${del.pickup_address}</div>
-        <div><b>จุดส่งปลายทาง:</b> ${del.delivery_address}</div>
+        <div><b>จุดรับสินค้า:</b> ${escapeHtml(del.pickup_address)}</div>
+        <div><b>จุดส่งปลายทาง:</b> ${escapeHtml(del.delivery_address)}</div>
       `;
       openModal('driverPickupOtpModal');
     }
@@ -4993,74 +5147,121 @@ async function handleDriverConfirmPickupWithOtp(e) {
     }
 
     // ผู้ยืม / ผู้ให้ยืม / ผู้ดูแล ยืนยันรับสินค้าปลายทาง -> ปิดงาน (COMPLETED) และบันทึกรายได้คนขับแยกเที่ยว (ป้องกันจ่ายซ้ำ)
+    const deliveryClosingInFlight = new Set();
+
+    // ปิดงานขนส่ง 1 เที่ยวและบันทึกรายได้คนขับ
+    // - skipReload=true: ไม่โหลดข้อมูลใหม่/ไม่แสดง toast สำเร็จ (ผู้เรียกจะโหลดครั้งเดียวหลังทำครบทุกเที่ยวเอง)
+    // - คืนค่า true เมื่อเที่ยวนี้อยู่ในสถานะปิดงานแล้ว, false เมื่อทำไม่สำเร็จ
     async function confirmDeliveryCompletedAndRecordEarning(deliveryId, skipReload = false) {
-      const del = (deliveriesList || []).find(d => String(d.id) === String(deliveryId));
-      if (!del) return;
+      const key = String(deliveryId);
+      if (deliveryClosingInFlight.has(key)) return false; // กันกดซ้ำ/เรียกซ้อน
+      const del = (deliveriesList || []).find(d => String(d.id) === key);
+      if (!del) return false;
       if (!del.driver_id) {
         showToast('ไม่พบข้อมูลคนขับของเที่ยวขนส่งนี้', 'error');
-        return;
+        return false;
       }
       if (del.status === 'COMPLETED') {
-        showToast('งานขนส่งนี้ถูกปิดงานและบันทึกรายได้ไปแล้ว', 'info');
-        return;
+        if (!skipReload) showToast('งานขนส่งนี้ถูกปิดงานและบันทึกรายได้ไปแล้ว', 'info');
+        return true;
       }
 
-      const nowIso = new Date().toISOString();
-      const { error: upErr } = await sb.from('deliveries').update({
-        status: 'COMPLETED',
-        delivered_at: del.delivered_at || nowIso,
-        completed_at: nowIso,
-        updated_at: nowIso
-      }).eq('id', del.id);
+      deliveryClosingInFlight.add(key);
+      try {
+        const nowIso = new Date().toISOString();
+        // เงื่อนไข neq COMPLETED ทำให้ปิดงานได้ครั้งเดียวแม้มีสองคนกดพร้อมกัน
+        const { data: updatedRows, error: upErr } = await sb.from('deliveries').update({
+          status: 'COMPLETED',
+          delivered_at: del.delivered_at || nowIso,
+          completed_at: nowIso,
+          updated_at: nowIso
+        }).eq('id', del.id).neq('status', 'COMPLETED').select('id');
 
-      if (upErr) {
-        showToast('ปิดงานขนส่งไม่สำเร็จ: ' + upErr.message, 'error');
-        return;
+        if (upErr) {
+          showToast('ปิดงานขนส่งไม่สำเร็จ: ' + upErr.message, 'error');
+          return false;
+        }
+        if (!updatedRows || updatedRows.length === 0) {
+          if (!skipReload) {
+            showToast('งานขนส่งนี้ถูกปิดงานไปแล้ว', 'info');
+            await loadAllData();
+          }
+          return true;
+        }
+
+        // บันทึกรายได้เฉพาะ (delivery_id, driver_id) ของเที่ยวนั้นโดยตรง พร้อมป้องกันรายการจ่ายเงินซ้ำ
+        const txRef = `PAY-${del.delivery_code}-${String(del.driver_id).slice(0, 8).toUpperCase()}`;
+        const { error: earnErr } = await sb.from('driver_earnings').upsert({
+          delivery_id: del.id,
+          driver_id: del.driver_id,
+          delivery_type: del.delivery_type,
+          amount: Number(del.driver_earning || 0),
+          fund_amount: Number(del.fund_amount || 0),
+          payout_status: 'PENDING',
+          transaction_reference: txRef
+        }, { onConflict: 'delivery_id,driver_id', ignoreDuplicates: true });
+
+        if (earnErr) {
+          // บันทึกรายได้ไม่สำเร็จ -> ย้อนสถานะเที่ยวกลับ เพื่อไม่ให้มีงานที่ "ปิดแล้วแต่ไม่มีรายได้"
+          console.error('driver_earnings upsert error:', earnErr);
+          await sb.from('deliveries').update({
+            status: del.status,
+            delivered_at: del.delivered_at || null,
+            completed_at: null,
+            updated_at: new Date().toISOString()
+          }).eq('id', del.id);
+          showToast('บันทึกรายได้คนขับไม่สำเร็จ จึงยังไม่ปิดงาน: ' + earnErr.message, 'error');
+          return false;
+        }
+
+        const earningText = Number(del.driver_earning || 0).toLocaleString();
+        await sb.from('delivery_tracking').insert({
+          delivery_id: del.id,
+          driver_id: del.driver_id,
+          status: 'COMPLETED',
+          note: `ปิดงานสำเร็จ บันทึกรายได้คนขับ ${earningText} บาท (${txRef})`
+        });
+
+        await sendNotification(
+          del.driver_id,
+          'approved',
+          `บันทึกรายได้งานขนส่ง ${del.delivery_type} สำเร็จ`,
+          `งาน ${del.delivery_code} ปิดงานเรียบร้อย • รายได้สุทธิของคุณ ${earningText} บาท (รหัสอ้างอิง ${txRef})`
+        );
+
+        await logAudit('ปิดงานขนส่งและบันทึกรายได้คนขับแยกเที่ยว', 'driver_earnings', txRef, {
+          delivery_id: del.id,
+          delivery_code: del.delivery_code,
+          delivery_type: del.delivery_type,
+          driver_id: del.driver_id,
+          amount: del.driver_earning,
+          fund_amount: del.fund_amount
+        });
+
+        if (!skipReload) {
+          await loadAllData();
+          showToast(`ปิดงาน ${del.delivery_code} และบันทึกรายได้ ${earningText} บาท ให้คนขับเที่ยวนั้นเรียบร้อยแล้ว`, 'success');
+        }
+        return true;
+      } finally {
+        deliveryClosingInFlight.delete(key);
       }
+    }
 
-      // บันทึกรายได้เฉพาะ (delivery_id, driver_id) ของเที่ยวนั้นโดยตรง พร้อมป้องกันรายการจ่ายเงินซ้ำ
-      const txRef = `PAY-${del.delivery_code}-${String(del.driver_id).slice(0, 8).toUpperCase()}`;
-      const { error: earnErr } = await sb.from('driver_earnings').upsert({
-        delivery_id: del.id,
-        driver_id: del.driver_id,
-        delivery_type: del.delivery_type,
-        amount: Number(del.driver_earning || 0),
-        fund_amount: Number(del.fund_amount || 0),
-        payout_status: 'PENDING',
-        transaction_reference: txRef
-      }, { onConflict: 'delivery_id,driver_id', ignoreDuplicates: true });
-
-      if (earnErr) {
-        console.error('driver_earnings insert error:', earnErr);
+    // ปิดงานหลายเที่ยวพร้อมกัน: ทำทีละเที่ยวตามลำดับ (skipReload) แล้วโหลดข้อมูลใหม่ "ครั้งเดียว" หลังครบทุกเที่ยว
+    async function confirmMultipleDeliveriesCompleted(deliveryIds) {
+      const ids = [...new Set((deliveryIds || []).map(String))];
+      let ok = 0;
+      let fail = 0;
+      for (const id of ids) {
+        const done = await confirmDeliveryCompletedAndRecordEarning(id, true);
+        if (done) ok += 1; else fail += 1;
       }
-
-      await sb.from('delivery_tracking').insert({
-        delivery_id: del.id,
-        driver_id: del.driver_id,
-        status: 'COMPLETED',
-        note: `ปิดงานสำเร็จ บันทึกรายได้คนขับ ${Number(del.driver_earning || 0).toLocaleString()} บาท (${txRef})`
-      });
-
-      await sendNotification(
-        del.driver_id,
-        'approved',
-        `บันทึกรายได้งานขนส่ง ${del.delivery_type} สำเร็จ`,
-        `งาน ${del.delivery_code} ปิดงานเรียบร้อย • รายได้สุทธิของคุณ ${Number(del.driver_earning || 0).toLocaleString()} บาท (รหัสอ้างอิง ${txRef})`
-      );
-
-      await logAudit('ปิดงานขนส่งและบันทึกรายได้คนขับแยกเที่ยว', 'driver_earnings', txRef, {
-        delivery_id: del.id,
-        delivery_code: del.delivery_code,
-        delivery_type: del.delivery_type,
-        driver_id: del.driver_id,
-        amount: del.driver_earning,
-        fund_amount: del.fund_amount
-      });
-
-      if (!skipReload) {
-        await loadAllData();
-        showToast(`ปิดงาน ${del.delivery_code} และบันทึกรายได้ ${Number(del.driver_earning || 0).toLocaleString()} บาท ให้คนขับเที่ยวนั้นเรียบร้อยแล้ว`, 'success');
+      await loadAllData();
+      if (ids.length) {
+        showToast(fail === 0 ? `ปิดงานขนส่ง ${ok} เที่ยวเรียบร้อยแล้ว` : `ปิดงานสำเร็จ ${ok} เที่ยว ไม่สำเร็จ ${fail} เที่ยว`, fail === 0 ? 'success' : 'warning');
       }
+      return { ok, fail };
     }
 
     async function markDriverEarningPaid(earningId) {
@@ -5310,13 +5511,13 @@ async function handleDriverConfirmPickupWithOtp(e) {
           <div class="p-3.5 rounded-xl border ${d.approved ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-300 bg-amber-50'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
             <div class="space-y-0.5">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="font-bold text-sm text-[#132E1A]">${d.name}</span>
-                <span class="px-2 py-0.5 rounded-full bg-white border text-[11px] font-semibold">${d.memberCode || '-'}</span>
+                <span class="font-bold text-sm text-[#132E1A]">${escapeHtml(d.name)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border text-[11px] font-semibold">${escapeHtml(d.memberCode || '-')}</span>
                 <span class="px-2.5 py-0.5 rounded-full font-bold ${d.approved ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200 text-amber-950'}">
                   ${d.approved ? `✅ ยืนยันตัวตนแล้ว (โดย ${d.approvedByName})` : '⏳ รอผู้ใหญ่บ้าน / ผู้ดูแลระบบยืนยันตัวตน'}
                 </span>
               </div>
-              <div class="text-gray-600">โทร: <b>${d.phone}</b> • ประเภทรถ: <b>${d.vehicle}</b> • ทะเบียน: <b>${d.licensePlate || '-'}</b> • หมู่บ้าน: ${d.villageName || '-'}</div>
+              <div class="text-gray-600">โทร: <b>${escapeHtml(d.phone)}</b> • ประเภทรถ: <b>${escapeHtml(d.vehicle)}</b> • ทะเบียน: <b>${escapeHtml(d.licensePlate || '-')}</b> • หมู่บ้าน: ${d.villageName || '-'}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               ${!d.approved
@@ -5348,8 +5549,8 @@ async function handleDriverConfirmPickupWithOtp(e) {
               <div class="divide-y divide-gray-200">
                 ${list.map(d => `
                   <div class="py-1.5 flex flex-wrap items-center justify-between gap-2">
-                    <span><b>${d.name}</b> (${d.memberCode}) • โทร ${d.phone}</span>
-                    <span class="text-gray-600">${d.vehicle} (${d.licensePlate})</span>
+                    <span><b>${escapeHtml(d.name)}</b> (${escapeHtml(d.memberCode)}) • โทร ${escapeHtml(d.phone)}</span>
+                    <span class="text-gray-600">${escapeHtml(d.vehicle)} (${escapeHtml(d.licensePlate)})</span>
                   </div>
                 `).join('')}
               </div>
@@ -5435,11 +5636,11 @@ async function handleDriverConfirmPickupWithOtp(e) {
       } else if (!myDriver) {
         myDriverSectionHtml = `
           <div class="p-4 rounded-2xl bg-[#F2F8F0] border border-[#95C28E] shadow-sm space-y-2.5 mb-2">
-            <div class="text-xs font-extrabold text-[#132E1A]">🧑‍✈️ สมัครเป็นคนขับขนส่งชุมชน (บัญชี: ${currentProfile?.full_name || '-'})</div>
+            <div class="text-xs font-extrabold text-[#132E1A]">🧑‍✈️ สมัครเป็นคนขับขนส่งชุมชน (บัญชี: ${escapeHtml(currentProfile?.full_name || '-')})</div>
             <p class="text-[11px] text-[#2D6A4F]">รับงานส่งมอบ (OUTBOUND) หรือรับคืน (RETURN) ในชุมชน สร้างรายได้สุทธิ 85% ต่อเที่ยว (เช่น เที่ยวละ 250 บ. รับสุทธิ 213 บ.)</p>
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              <input type="text" id="newDriverName" value="${currentProfile?.full_name || ''}" placeholder="ชื่อ-นามสกุลผู้สมัคร..." class="px-3 py-1.5 rounded-xl border border-gray-300 bg-white w-44 focus:outline-none focus:border-[#1E4D2B]" />
-              <input type="tel" id="newDriverPhone" value="${currentProfile?.phone || ''}" placeholder="เบอร์โทรติดต่อ..." class="px-3 py-1.5 rounded-xl border border-gray-300 bg-white w-36 focus:outline-none focus:border-[#1E4D2B]" />
+              <input type="text" id="newDriverName" value="${escapeHtml(currentProfile?.full_name || '')}" placeholder="ชื่อ-นามสกุลผู้สมัคร..." class="px-3 py-1.5 rounded-xl border border-gray-300 bg-white w-44 focus:outline-none focus:border-[#1E4D2B]" />
+              <input type="tel" id="newDriverPhone" value="${escapeHtml(currentProfile?.phone || '')}" placeholder="เบอร์โทรติดต่อ..." class="px-3 py-1.5 rounded-xl border border-gray-300 bg-white w-36 focus:outline-none focus:border-[#1E4D2B]" />
               <input type="text" id="newDriverVehicle" placeholder="ประเภทรถ (เช่น รถกระบะ)" class="px-3 py-1.5 rounded-xl border border-gray-300 bg-white w-40 focus:outline-none focus:border-[#1E4D2B]" />
               <input type="text" id="newDriverPlate" placeholder="เลขทะเบียนรถ (เช่น กข 1234)" class="px-3 py-1.5 rounded-xl border border-gray-300 bg-white w-40 focus:outline-none focus:border-[#1E4D2B]" />
               <button type="button" onclick="registerCommunityDriver(document.getElementById('newDriverName')?.value, document.getElementById('newDriverPhone')?.value, document.getElementById('newDriverVehicle')?.value, document.getElementById('newDriverPlate')?.value)" class="px-3.5 py-1.5 rounded-xl bg-[#1E4D2B] text-white font-bold hover:bg-[#173B21]">+ ยื่นสมัครเป็นคนขับ</button>
@@ -5449,8 +5650,8 @@ async function handleDriverConfirmPickupWithOtp(e) {
       } else if (!myDriver.approved) {
         myDriverSectionHtml = `
           <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 shadow-sm space-y-1 mb-2 text-xs">
-            <div class="font-extrabold text-amber-950">⏳ สถานะคนขับของบัญชี ${myDriver.name}: รอการตรวจสอบและยืนยันอนุมัติ</div>
-            <div class="text-amber-900">ระบบส่งคำขอสมัคร (${myDriver.vehicle} • โทร ${myDriver.phone}) ไปที่ผู้ใหญ่บ้านและผู้ดูแลระบบแล้ว</div>
+            <div class="font-extrabold text-amber-950">⏳ สถานะคนขับของบัญชี ${escapeHtml(myDriver.name)}: รอการตรวจสอบและยืนยันอนุมัติ</div>
+            <div class="text-amber-900">ระบบส่งคำขอสมัคร (${escapeHtml(myDriver.vehicle)} • โทร ${escapeHtml(myDriver.phone)}) ไปที่ผู้ใหญ่บ้านและผู้ดูแลระบบแล้ว</div>
           </div>
         `;
       } else {
@@ -5459,7 +5660,7 @@ async function handleDriverConfirmPickupWithOtp(e) {
           : '';
         myDriverSectionHtml = `
           <div class="p-4 rounded-2xl bg-[#E8F5E9] border border-[#81C784] shadow-sm space-y-1 mb-2 text-xs">
-            <div class="font-extrabold text-[#132E1A]">✅ ออนไลน์พร้อมรับงานขนส่งชุมชน (${myDriver.name} • ${myDriver.vehicle})</div>
+            <div class="font-extrabold text-[#132E1A]">✅ ออนไลน์พร้อมรับงานขนส่งชุมชน (${escapeHtml(myDriver.name)} • ${escapeHtml(myDriver.vehicle)})</div>
             <div class="text-[#1B4332]">ยืนยันตัวตนโดย: <b>${myDriver.approvedByName}</b> • เลือกรับงาน <b>OUTBOUND (ขาไป)</b> หรือ <b>RETURN (ขากลับ)</b> ได้อย่างอิสระด้านล่าง</div>
             ${dualRoleNotice}
           </div>
@@ -5522,7 +5723,7 @@ async function handleDriverConfirmPickupWithOtp(e) {
                 actionBtns = `<span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-bold">✅ ปิดงานสำเร็จ • บันทึกรายได้ ${Number(del.driver_earning || 0).toLocaleString()} บาทแล้ว</span>`;
               }
             } else {
-              actionBtns = `<span class="px-3 py-1.5 rounded-xl bg-gray-100 text-gray-700 border">🧑‍✈️ คนขับเที่ยวนี: <b>${del.driver_name || '-'}</b></span>`;
+              actionBtns = `<span class="px-3 py-1.5 rounded-xl bg-gray-100 text-gray-700 border">🧑‍✈️ คนขับเที่ยวนี: <b>${escapeHtml(del.driver_name || '-')}</b></span>`;
             }
 
             if (del.status === 'DELIVERED' && canConfirmDestination) {
@@ -5540,17 +5741,17 @@ async function handleDriverConfirmPickupWithOtp(e) {
                   </div>
                   <div class="text-right">
                     <div class="text-sm font-extrabold text-[#1E4D2B]">ค่าจ้างเต็ม ${Number(del.fare || 0).toLocaleString()} บาท (${del.distance_km || 2} กม.)</div>
-                    <div class="text-xs font-bold text-emerald-700">รายได้สุทธิคนขับเที่ยวนี: ${Number(del.driver_earning || 0).toLocaleString()} บาท (กองทุน ${Number(del.fund_amount || 0).toLocaleString()} บ.)</div>
+                    ${del.driver_earning != null ? `<div class="text-xs font-bold text-emerald-700">รายได้สุทธิคนขับเที่ยวนี้: ${Number(del.driver_earning || 0).toLocaleString()} บาท${isApproverAccount() ? ` (กองทุน ${Number(del.fund_amount || 0).toLocaleString()} บ.)` : ''}</div>` : ''}
                   </div>
                 </div>
 
                 <div class="text-xs text-gray-700 space-y-1">
                   <div><b>อ้างอิงคำขอยืม:</b> ${del.borrow_request?.request_code || '-'} • <b>รายการ:</b> ${del.borrow_request ? formatLogisticsItems(del.borrow_request) : '-'}</div>
-                  <div><b>จุดรับสินค้า:</b> ${del.pickup_address}</div>
-                  <div><b>จุดส่งสินค้า:</b> ${del.delivery_address}</div>
-                  <div><b>คนขับรับผิดชอบเที่ยวนี:</b> ${del.driver_name ? `<b class="text-[#1E4D2B]">${del.driver_name}</b> (${del.driver_phone || '-'})` : '<span class="text-amber-700 font-semibold">กำลังค้นหาคนขับออนไลน์ในรัศมี ' + (del.search_radius_km || 2) + ' กม.</span>'}</div>
+                  <div><b>จุดรับสินค้า:</b> ${escapeHtml(del.pickup_address)}</div>
+                  <div><b>จุดส่งสินค้า:</b> ${escapeHtml(del.delivery_address)}</div>
+                  <div><b>คนขับรับผิดชอบเที่ยวนี:</b> ${del.driver_name ? `<b class="text-[#1E4D2B]">${escapeHtml(del.driver_name)}</b> (${del.driver_phone || '-'})` : '<span class="text-amber-700 font-semibold">กำลังค้นหาคนขับออนไลน์ในรัศมี ' + (del.search_radius_km || 2) + ' กม.</span>'}</div>
                   ${del.penalty_stopped_at ? `<div class="text-emerald-800 font-semibold">⏱️ หยุดคิดค่าปรับคืนล่าช้าแล้วเมื่อ: ${new Date(del.penalty_stopped_at).toLocaleString('th-TH')}</div>` : ''}
-                  ${del.pickup_evidence_url ? `<div><a href="${del.pickup_evidence_url}" target="_blank" class="text-blue-700 underline font-semibold">🖼️ ดูภาพถ่ายหลักฐานตอนรับสินค้า</a></div>` : ''}
+                  ${del.pickup_evidence_url ? `<div><a href="${escapeHtml(safeHttpUrl(del.pickup_evidence_url))}" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline font-semibold">🖼️ ดูภาพถ่ายหลักฐานตอนรับสินค้า</a></div>` : ''}
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100 text-xs">
@@ -5579,7 +5780,7 @@ async function handleDriverConfirmPickupWithOtp(e) {
         <div class="card p-4 sm:p-5 space-y-3 mt-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sm sm:text-base text-[#132E1A]">💵 ประวัติรายได้ส่วนตัวของฉัน (${currentProfile.full_name})</h3>
+              <h3 class="font-bold text-sm sm:text-base text-[#132E1A]">💵 ประวัติรายได้ส่วนตัวของฉัน (${escapeHtml(currentProfile.full_name)})</h3>
               <p class="text-[11px] text-gray-500">แสดงเฉพาะรายได้ของบัญชีคุณ แยกตามเที่ยวส่งมอบ (OUTBOUND) และรับคืน (RETURN)</p>
             </div>
             <div class="text-xs font-extrabold text-[#1E4D2B]">รวมทั้งสิ้น ${myEarnings.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString()} บาท (${myEarnings.length} เที่ยว)</div>
@@ -5674,7 +5875,7 @@ async function handleDriverConfirmPickupWithOtp(e) {
                     <td class="p-2 font-bold">${d.delivery_code}</td>
                     <td class="p-2">${d.borrow_request?.request_code || '-'}</td>
                     <td class="p-2"><span class="px-2 py-0.5 rounded-full font-bold ${d.delivery_type === 'RETURN' ? 'bg-blue-100 text-blue-900' : 'bg-emerald-100 text-emerald-900'}">${d.delivery_type}</span></td>
-                    <td class="p-2">${d.driver_name ? `<b>${d.driver_name}</b><div class="text-[10px] text-gray-400">${String(d.driver_id).slice(0, 8)}...</div>` : '<span class="text-gray-400">ยังไม่ระบุ</span>'}</td>
+                    <td class="p-2">${d.driver_name ? `<b>${escapeHtml(d.driver_name)}</b><div class="text-[10px] text-gray-400">${String(d.driver_id).slice(0, 8)}...</div>` : '<span class="text-gray-400">ยังไม่ระบุ</span>'}</td>
                     <td class="p-2 font-semibold">${Number(d.fare || 0).toLocaleString()} บ.</td>
                     <td class="p-2 font-extrabold text-emerald-800">${Number(d.driver_earning || 0).toLocaleString()} บ.</td>
                     <td class="p-2 font-semibold text-amber-900">${Number(d.fund_amount || 0).toLocaleString()} บ.</td>
@@ -5734,7 +5935,7 @@ async function handleDriverConfirmPickupWithOtp(e) {
             <tbody class="divide-y">
               ${driverSummaryRows.map(g => `
                 <tr>
-                  <td class="p-2"><b>${g.name}</b> (${g.memberCode})</td>
+                  <td class="p-2"><b>${escapeHtml(g.name)}</b> (${escapeHtml(g.memberCode)})</td>
                   <td class="p-2">${g.outboundTrips} เที่ยว (${g.outboundAmount.toLocaleString()} บ.)</td>
                   <td class="p-2">${g.returnTrips} เที่ยว (${g.returnAmount.toLocaleString()} บ.)</td>
                   <td class="p-2 font-extrabold text-[#1E4D2B]">${(g.outboundAmount + g.returnAmount).toLocaleString()} บาท</td>
@@ -5748,7 +5949,7 @@ async function handleDriverConfirmPickupWithOtp(e) {
         : (deliveryAssignmentsList || []).slice(0, 20).map(a => `
             <div class="p-2.5 rounded-xl bg-[#FAF8F5] border flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="font-bold">${a.driver_name}</span> • สถานะ: <b>${a.assignment_status}</b>
+                <span class="font-bold">${escapeHtml(a.driver_name)}</span> • สถานะ: <b>${a.assignment_status}</b>
                 ${a.cancel_reason ? ` • เหตุผล: <span class="text-red-600">${a.cancel_reason}</span>` : ''}
               </div>
               <div class="text-gray-400">${new Date(a.cancelled_at || a.accepted_at || a.offered_at).toLocaleString('th-TH')}</div>
@@ -5788,6 +5989,10 @@ async function handleDriverConfirmPickupWithOtp(e) {
         return;
       }
 
+      if (!isApproverAccount() && !(currentProfile && del.driver_id && String(del.driver_id) === String(currentProfile.id))) {
+        showToast('ใบเสร็จรายได้คนขับเปิดได้เฉพาะผู้ดูแลหรือคนขับเจ้าของเที่ยวนี้', 'warning');
+        return;
+      }
       const earn = (driverEarningsList || []).find(e => String(e.delivery_id) === String(del.id));
       const req = del.borrow_request || {};
       const driverProfile = del.driver_id ? (profiles || []).find(p => String(p.id) === String(del.driver_id)) : null;
@@ -5874,15 +6079,15 @@ async function handleDriverConfirmPickupWithOtp(e) {
     <div class="info-grid">
       <div class="info-card">
         <h4>ข้อมูลคนขับผู้รับเงิน (เฉพาะรอบวิ่งนี้)</h4>
-        <div><b>ชื่อ-นามสกุลคนขับ:</b> ${del.driver_name || driverProfile?.full_name || '-'}</div>
-        <div><b>รหัสสมาชิก / โทร:</b> ${driverProfile?.member_code || '-'} / ${del.driver_phone || driverProfile?.phone || '-'}</div>
-        <div><b>ยานพาหนะ:</b> ${driverRecord ? `${driverRecord.vehicle} (${driverRecord.licensePlate})` : 'รถขนส่งชุมชน'}</div>
+        <div><b>ชื่อ-นามสกุลคนขับ:</b> ${escapeHtml(del.driver_name || driverProfile?.full_name || '-')}</div>
+        <div><b>รหัสสมาชิก / โทร:</b> ${escapeHtml(driverProfile?.member_code || '-')} / ${escapeHtml(del.driver_phone || driverProfile?.phone || '-')}</div>
+        <div><b>ยานพาหนะ:</b> ${driverRecord ? `${escapeHtml(driverRecord.vehicle)} (${escapeHtml(driverRecord.licensePlate)})` : 'รถขนส่งชุมชน'}</div>
       </div>
       <div class="info-card">
         <h4>รายละเอียดรอบวิ่งที่รับผิดชอบ</h4>
         <div><b>ประเภทเที่ยววิ่ง:</b> ${tripTypeLabel}</div>
         <div><b>รหัสคำขออ้างอิง:</b> ${req.request_code || '-'} | <b>ระยะทาง:</b> ${km} กม.</div>
-        <div><b>เส้นทาง:</b> ${del.pickup_address || '-'} → ${del.delivery_address || '-'}</div>
+        <div><b>เส้นทาง:</b> ${escapeHtml(del.pickup_address || '-')} → ${escapeHtml(del.delivery_address || '-')}</div>
       </div>
     </div>
 
@@ -5917,12 +6122,12 @@ async function handleDriverConfirmPickupWithOtp(e) {
     <div class="sign-grid">
       <div>
         <div class="sign-line"></div>
-        <div>(${currentProfile?.full_name || '............................................'})</div>
+        <div>(${escapeHtml(currentProfile?.full_name || '............................................')})</div>
         <div style="color:#4B5563;">ผู้จ่ายเงิน / บัญชีจ่ายชุมชน</div>
       </div>
       <div>
         <div class="sign-line"></div>
-        <div>(${del.driver_name || driverProfile?.full_name || '............................................'})</div>
+        <div>(${escapeHtml(del.driver_name || driverProfile?.full_name || '............................................')})</div>
         <div style="color:#4B5563;">ผู้รับเงิน / คนขับขนส่งชุมชน</div>
       </div>
     </div>
@@ -6059,11 +6264,11 @@ window.onload = function() { window.print(); };<\/script>
       const name = escapeHtmlAttr(s.name);
       const inner = s.logo_url
         ? `<img src="${escapeHtmlAttr(s.logo_url)}" alt="${name}" class="${heightCls || 'h-9'} w-auto max-w-[170px] object-contain" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'text-sm font-bold text-[#19381B]',textContent:this.alt}))" />`
-        : `<span class="text-sm font-bold text-[#19381B]">${name}</span>`;
+        : `<span class="text-sm font-bold text-[#19381B]">${escapeHtml(name)}</span>`;
       const url = safeHttpUrl(s.website_url);
       return url
         ? `<a href="${escapeHtmlAttr(url)}" target="_blank" rel="noopener sponsored" title="${name}" class="inline-flex items-center opacity-90 hover:opacity-100 transition">${inner}</a>`
-        : `<span title="${name}" class="inline-flex items-center">${inner}</span>`;
+        : `<span title="${escapeHtml(name)}" class="inline-flex items-center">${inner}</span>`;
     }
 
     function sponsorBadgeHtml(it) {
@@ -6164,7 +6369,13 @@ window.onload = function() { window.print(); };<\/script>
 
     async function deleteSponsor(id) {
       const s = sponsors.find(x => String(x.id) === String(id));
-      if (!s || !confirm(`ลบผู้สนับสนุน "${s.name}" ?\n(รายการที่เคยระบุผู้บริจาคนี้จะกลายเป็น "ไม่ระบุ")`)) return;
+      if (!s) return;
+      const confirmed = await openCustomDialog({
+        title: 'ยืนยันการลบผู้สนับสนุน',
+        message: `ต้องการลบผู้สนับสนุน "${s.name}" ใช่หรือไม่?\n(รายการที่เคยระบุผู้บริจาคนี้จะกลายเป็น "ไม่ระบุ")`,
+        confirmText: 'ลบผู้สนับสนุน'
+      });
+      if (!confirmed) return;
       const { error } = await sb.from('sponsors').delete().eq('id', id);
       if (error) { showToast('ลบไม่สำเร็จ: ' + error.message, 'error'); return; }
       await logAudit('ลบผู้สนับสนุน', 'sponsors', s.name, {});
@@ -6181,8 +6392,12 @@ window.onload = function() { window.print(); };<\/script>
 
     const SUPPORT_TOPICS = [
       { q: '🔎 ยืมของยังไง', a: ['ค้นหารายการที่หน้าหลัก แล้วกด “ยืมเลย” หรือเพิ่มลงตะกร้า', 'เลือกวันรับ-คืน และเลือกมารับเองหรือให้คนขับชุมชนส่งให้', 'รอผู้ดูแลหมู่บ้านอนุมัติ แล้วติดตามสถานะที่เมนู “รายการยืม & ประวัติ”'], tab: 'my_requests', act: 'ไปที่รายการยืมของฉัน' },
-      { q: '🚚 ค่าขนส่งคิดยังไง', a: ['ยืมทรัพยากรฟรี ไม่มีค่าเช่า ถ้ามารับเองก็ไม่เสียค่าขนส่ง', 'ถ้าให้คนขับส่ง เริ่มต้น 250 บาทสำหรับ 2 กม.แรก (รวมคนช่วยยกของ) กม.ถัดไป 35 บาทต่อกม. เช่น 5 กม. = 355 บาท', 'ค่าขนส่งแบ่ง 85% ให้คนขับ และ 15% เข้ากองทุนซ่อมบำรุงของชุมชน'] },
-      { q: '⏰ คืนช้าโดนปรับไหม', a: ['มีค่าปรับรายวันต่อชิ้น (ปกติ 20 บาท หรือ 10% ของค่าซ่อมรายการนั้น ขั้นต่ำ 10 บาท)', 'ค่าปรับหยุดนับเมื่อคนขับรับของคืนแล้ว', 'ถ้าคืนไม่ทัน แจ้งผู้ดูแลหมู่บ้านก่อนครบกำหนดจะดีที่สุด'] },
+      { q: '💰 ค่าธรรมเนียมการยืม', a: [`เหมาจ่าย ${FLAT_BORROW_FEE} บาทต่อ 1 ใบคำขอ ยังไม่รวมค่าขนส่งและค่าปรับ`, 'ของจากต่างหมู่บ้านในตะกร้าจะแยกเป็นคนละใบคำขอ จึงคิดค่าธรรมเนียมและค่าส่งแยกแต่ละใบ', 'ชำระแยกตามใบคำขอกับผู้ดูแลหมู่บ้านเจ้าของของ'] },
+      { q: '🔄 คืนของยังไง', a: ['ไปที่ “รายการยืม & ประวัติ” แล้วกด “แจ้งคืนสินค้า (เรียกรถรับคืน)”', 'ปักหมุดจุดรับคืนและตรวจระยะทาง ค่าขนส่งขากลับคิดแยกจากขาไป', 'ติดตามสถานะคนขับรับคืนได้ในรายการยืมของคุณ'], tab: 'my_requests', act: 'ไปที่รายการยืมของฉัน' },
+      { q: '❌ ยกเลิกคำขอได้ไหม', a: ['ยกเลิกได้เฉพาะคำขอที่ยังรออนุมัติ', 'กด “ยกเลิกคำขอ” ที่เมนู “รายการยืม & ประวัติ”'], tab: 'my_requests', act: 'ไปที่รายการยืมของฉัน' },
+      { q: '🧰 ของชำรุดหรือหาย', a: ['คิดค่าซ่อมหรือค่าปรับตามอัตราของแต่ละรายการ', 'ดูอัตราได้ในตะกร้า และต้องกดยอมรับเงื่อนไขก่อนส่งคำขอ', 'ถ้าพบความเสียหาย ควรแจ้งผู้ดูแลหมู่บ้านทันที'] },
+      { q: '🚚 ค่าขนส่งคิดยังไง', a: ['ถ้ามารับและคืนเองไม่เสียค่าขนส่ง แต่ยังมีค่าธรรมเนียมการยืม', 'ถ้าให้คนขับส่ง เริ่มต้น 250 บาทสำหรับ 2 กม.แรก (รวมคนช่วยยกของ) กม.ถัดไป 35 บาทต่อกม. เช่น 5 กม. = 355 บาท', 'ค่าขนส่งแบ่ง 85% ให้คนขับ และ 15% เข้ากองทุนซ่อมบำรุงของชุมชน'] },
+      { q: '⏰ คืนช้าโดนปรับไหม', a: ['มีค่าปรับรายวันต่อชิ้น คิด 10% ของค่าซ่อมรายการนั้น (ขั้นต่ำ 10 บาท) ถ้ารายการไม่ได้กำหนดค่าซ่อม คิด 20 บาท', 'ค่าปรับหยุดนับเมื่อคนขับรับของคืนแล้ว', 'ถ้าคืนไม่ทัน แจ้งผู้ดูแลหมู่บ้านก่อนครบกำหนดจะดีที่สุด'] },
       { q: '🔒 ทำไมยืมไม่ได้', a: ['บัญชีต้องได้รับการยืนยันตัวตนจากผู้ดูแลหมู่บ้านก่อน', 'รายการอาจไม่ว่างชั่วคราว ดูตัวเลข “พร้อมยืม” บนการ์ดรายการ', 'ตรวจว่าเข้าสู่ระบบแล้ว และเลือกวันรับ-คืนถูกต้อง'] },
       { q: '🛵 อยากเป็นคนขับชุมชน', a: ['สมัครได้ที่เมนู “งานขนส่งชุมชน” แล้วรอผู้ดูแลอนุมัติ', 'รับงานส่งมอบหรือรับคืนในชุมชน ได้ส่วนแบ่ง 85% ของค่าขนส่งต่อเที่ยว'], tab: 'logistics', act: 'ไปที่งานขนส่งชุมชน' },
       { q: '🛠️ ระบบมีปัญหา / เข้าใช้ไม่ได้', a: ['ลองรีเฟรชหน้าเว็บและตรวจสัญญาณอินเทอร์เน็ตก่อน', 'ถ้ายังไม่หาย ติดต่อผู้ดูแลตามช่องทางด้านล่าง บอกเบอร์ที่ใช้สมัครและอาการที่พบ', 'ห้ามส่งรหัสผ่านหรือรหัส OTP ให้ใครทุกกรณี'], contact: true }
@@ -6321,7 +6536,7 @@ window.onload = function() { window.print(); };<\/script>
         : `<div class="text-[12px]">ติดต่อผู้ดูแลหมู่บ้านของคุณโดยตรงที่ศาลาประชาคมหรือทางโทรศัพท์</div>`;
 
       body.innerHTML = `
-        <div class="sa-bubble">สวัสดี${name}! ฉันชื่อน้องใบปัน เลือกเรื่องที่อยากรู้ได้เลย</div>
+        <div class="sa-bubble">สวัสดี${escapeHtml(name)}! ฉันชื่อน้องใบปัน เลือกเรื่องที่อยากรู้ได้เลย</div>
         ${status}
         ${SUPPORT_TOPICS.map((t, i) => `
           <div>
@@ -6649,7 +6864,7 @@ window.onload = function() { window.print(); };<\/script>
       showToast('ปักหมุดตำแหน่งเรียบร้อยแล้ว', 'success');
     }
 
-    function toggleSingleDelivery(isDelivery) {
+  function toggleSingleDelivery(isDelivery) {
       const box = document.getElementById('singleDeliveryBox');
       if (!box) return;
       if (isDelivery) {
@@ -6657,6 +6872,7 @@ window.onload = function() { window.print(); };<\/script>
         updateSingleDeliveryFee();
       } else {
         box.classList.add('hidden');
+        if (typeof updateSingleGrandTotalPreview === 'function') updateSingleGrandTotalPreview();
       }
     }
 
@@ -6665,8 +6881,41 @@ window.onload = function() { window.print(); };<\/script>
       const fee = calculateDeliveryFee(km);
       const el = document.getElementById('singleDeliveryFeeText');
       if (el) el.textContent = `ค่าขนส่ง ${fee.toLocaleString()} บาท`;
+      if (typeof updateSingleGrandTotalPreview === 'function') updateSingleGrandTotalPreview();
+    }
+function updateSingleGrandTotalPreview() {
+      const isDelivery = document.querySelector('input[name="singleDeliveryType"]:checked')?.value === 'delivery';
+      const km = Math.max(1, parseFloat(document.getElementById('singleDeliveryKm')?.value) || 2);
+      const deliveryFee = isDelivery ? calculateDeliveryFee(km) : 0;
+      const grandTotal = FLAT_BORROW_FEE + deliveryFee;
+
+      const dEl = document.getElementById('singleSummaryDeliveryFee');
+      const tEl = document.getElementById('singleSummaryGrandTotal');
+      if (dEl) dEl.textContent = `${deliveryFee.toLocaleString()} บาท`;
+      if (tEl) tEl.textContent = `${grandTotal.toLocaleString()} บาท`;
     }
 
+    function updateCartGrandTotalPreview() {
+      const isDelivery = document.querySelector('input[name="cartDeliveryType"]:checked')?.value === 'delivery';
+      const km = Math.max(1, parseFloat(document.getElementById('cartDeliveryKm')?.value) || 2);
+      const deliveryFee = isDelivery ? calculateDeliveryFee(km) : 0;
+
+      const villageIds = new Set(
+        (Array.isArray(borrowCart) ? borrowCart : [])
+          .map(c => items.find(i => String(i.id) === String(c.itemId))?.village_id)
+          .filter(Boolean)
+      );
+      const requestCount = Math.max(1, villageIds.size);
+      const totalBorrowFee = FLAT_BORROW_FEE * requestCount;
+      const grandTotal = totalBorrowFee + (deliveryFee * requestCount);
+
+      const bEl = document.getElementById('cartSummaryBorrowFee');
+      const dEl = document.getElementById('cartSummaryDeliveryFee');
+      const tEl = document.getElementById('cartSummaryGrandTotal');
+      if (bEl) bEl.textContent = `${totalBorrowFee.toLocaleString()} บาท (${requestCount} ใบคำขอ)`;
+      if (dEl) dEl.textContent = `${(deliveryFee * requestCount).toLocaleString()} บาท`;
+      if (tEl) tEl.textContent = `${grandTotal.toLocaleString()} บาท`;
+    }
     function autoCalcSingleBorrowDistance() {
       const lat = parseFloat(document.getElementById('borrowLat')?.value);
       const lng = parseFloat(document.getElementById('borrowLng')?.value);
@@ -6716,7 +6965,20 @@ window.onload = function() { window.print(); };<\/script>
         statusEl.textContent = `📍 ปักหมุดพิกัดจุดรับคืน ${lat.toFixed(5)}, ${lng.toFixed(5)} แล้ว`;
       }
     }
-
   </script>
+<style>
+@media (max-width:640px){
+  body{padding-bottom:76px;}
+  #supportRoot{right:8px;bottom:max(8px,env(safe-area-inset-bottom));}
+  #supportRoot .sa-launcher{width:48px;height:48px;}
+  #supportRoot .sa-launcher svg{width:40px;height:40px;}
+  #supportRoot .sa-teaser{display:none !important;}
+  #supportRoot .sa-launcher{transition:transform .2s,opacity .2s;}
+  #supportRoot.sa-scrolling .sa-launcher{opacity:0;transform:translateX(70px);pointer-events:none;}
+}
+</style>
+<script>
+(function(){var t;addEventListener('scroll',function(){var r=document.getElementById('supportRoot');if(!r)return;r.classList.add('sa-scrolling');clearTimeout(t);t=setTimeout(function(){r.classList.remove('sa-scrolling');},900);},{passive:true});})();
+</script>
 </body>
 </html>
