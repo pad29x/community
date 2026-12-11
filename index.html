@@ -3959,7 +3959,8 @@ function openLogisticsModal(reqId, mode) {
         closeModal('itemModal');
         await loadAllData();
       } catch (err) {
-        showToast('เกิดข้อผิดพลาดในการบันทึกรายการ', 'error');
+        console.error('Save item error:', err);
+        showToast('เกิดข้อผิดพลาดในการบันทึกรายการ: ' + (err?.message || err), 'error');
       }
     }
 
@@ -6134,6 +6135,14 @@ async function handleDriverConfirmPickupWithOtp(e) {
   ${printSponsorFooter()}
   </div>
   <script>
+window.onload = function() { window.print(); };<\/script>
+</body>
+</html>`;
+
+      printWin.document.write(htmlDoc);
+      printWin.document.close();
+    }
+
     // บีบอัดรูปก่อนอัปโหลด; ratio = สัดส่วนกว้าง/สูงที่ต้องการครอบกลางภาพ (null = ไม่ครอบ)
     async function compressImage(file, maxSide = 1280, quality = 0.8, ratio = null) {
       if (!file || !file.type || !file.type.startsWith('image/')) return file;
@@ -6156,13 +6165,6 @@ async function handleDriverConfirmPickupWithOtp(e) {
         if (!ratio && blob.size >= file.size) return file;
         return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
       } catch (e) { return file; }
-    }
-window.onload = function() { window.print(); };<\/script>
-</body>
-</html>`;
-
-      printWin.document.write(htmlDoc);
-      printWin.document.close();
     }
 
     // 11. MODAL & UI HELPERS
