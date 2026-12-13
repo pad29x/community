@@ -3,10 +3,13 @@
 <head>
 <link rel="icon" href="data:,">
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ระบบค้นหาและยืม-คืนทรัพยากรส่วนรวมระหว่างชุมชน</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="description" content="ระบบค้นหาและยืม-คืนทรัพยากรส่วนรวมระหว่างชุมชน แบ่งปัน ใช้ร่วมกัน สร้างชุมชนที่ยั่งยืน">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
    body {
@@ -610,6 +613,8 @@ body::before,body::after{display:none !important;}
         </div>
       </div>
 
+      <div id="admMaintBudget" class="card p-4 sm:p-5"></div>
+
       <div class="card p-2 grid grid-cols-2 sm:grid-cols-5 gap-2">
         <button type="button" id="admSubBtn-approvals" onclick="switchAdminSubTab('approvals')" class="adm-sub-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#1B4332] text-white text-center">
           ✅ อนุมัติ / ส่งมอบ-รับคืน
@@ -719,6 +724,15 @@ body::before,body::after{display:none !important;}
         </div>
       </div>
 
+      <div class="card p-2 grid grid-cols-2 sm:grid-cols-5 gap-2 no-print">
+        <button type="button" data-sup="overview" onclick="switchSuperSubTab('overview')" class="sup-sub-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-center bg-[#1B4332] text-white">📊 ภาพรวม & กราฟ</button>
+        <button type="button" data-sup="villages" onclick="switchSuperSubTab('villages')" class="sup-sub-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-center bg-[#D8F3DC] text-[#1B4332]">🏘️ หมู่บ้าน & พิกัด</button>
+        <button type="button" data-sup="sponsors" onclick="switchSuperSubTab('sponsors')" class="sup-sub-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-center bg-[#D8F3DC] text-[#1B4332]">💚 ผู้สนับสนุน</button>
+        <button type="button" data-sup="roles" onclick="switchSuperSubTab('roles')" class="sup-sub-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-center bg-[#D8F3DC] text-[#1B4332]">🔑 กำหนดสิทธิ์</button>
+        <button type="button" data-sup="logs" onclick="switchSuperSubTab('logs')" class="sup-sub-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-center bg-[#D8F3DC] text-[#1B4332]">🧾 ประวัติการใช้งาน</button>
+      </div>
+
+      <div id="supSub-overview" class="sup-sub-panel space-y-5">
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3">
         <div class="card p-3.5">
           <div class="text-xs text-gray-500">สมาชิกทั้งหมด</div>
@@ -742,6 +756,10 @@ body::before,body::after{display:none !important;}
         </div>
       </div>
 
+      <div id="repMaintBudget" class="card p-4 sm:p-5"></div>
+
+      <div id="repCharts" class="grid md:grid-cols-2 gap-3" style="-webkit-print-color-adjust:exact;print-color-adjust:exact;"></div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="card p-4 sm:p-5 space-y-3">
           <h3 class="font-bold text-base">🏆 รายการที่ถูกยืมบ่อยที่สุด (5 อันดับแรก)</h3>
@@ -752,7 +770,9 @@ body::before,body::after{display:none !important;}
           <div id="villageSummaryList" class="space-y-2 text-sm"></div>
         </div>
       </div>
+      </div>
 
+      <div id="supSub-villages" class="sup-sub-panel space-y-5 hidden">
       <div class="card p-4 sm:p-5 space-y-3.5 no-print">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-bold text-base">เพิ่มหมู่บ้านในระบบ & พิกัดคลังหมู่บ้าน</h3>
@@ -771,7 +791,9 @@ body::before,body::after{display:none !important;}
         </form>
         <div id="villageCoordsList" class="space-y-2 pt-2 border-t text-xs"></div>
       </div>
+      </div>
 
+      <div id="supSub-sponsors" class="sup-sub-panel space-y-5 hidden">
       <div class="card p-4 sm:p-5 space-y-3.5 no-print">
         <h3 class="font-bold text-base">💚 ผู้สนับสนุนโครงการ (โลโก้และผู้บริจาค)</h3>
         <p class="text-xs text-gray-600">โลโก้ของผู้สนับสนุนที่เปิดใช้งานจะแสดงที่หน้าหลักและหน้า QR ส่วนระดับ Sustainability Partner จะแสดงบนเอกสารพิมพ์ด้วย ถ้าเป็นผู้บริจาคทรัพยากร ให้เลือกชื่อในฟอร์มเพิ่มรายการเพื่อขึ้นป้าย "บริจาคโดย"</p>
@@ -791,16 +813,22 @@ body::before,body::after{display:none !important;}
         </form>
         <div id="sponsorAdminList" class="space-y-2 pt-2 border-t text-xs"></div>
       </div>
+      </div>
 
+      <div id="supSub-roles" class="sup-sub-panel space-y-5 hidden">
       <div class="card p-4 sm:p-5 space-y-3.5 no-print">
         <h3 class="font-bold text-base">กำหนดสิทธิ์ผู้ดูแล (เฉพาะผู้ดูแลระบบกลาง)</h3>
         <div id="superAdminUsersTable" class="overflow-x-auto"></div>
       </div>
+      </div>
 
+      <div id="supSub-logs" class="sup-sub-panel space-y-5 hidden">
       <div class="card p-4 sm:p-5 space-y-3.5">
         <h3 class="font-bold text-base">ประวัติการดำเนินงานย้อนหลัง (Audit Logs)</h3>
         <div id="auditLogsList" class="max-h-72 overflow-y-auto divide-y text-xs"></div>
       </div>
+      </div>
+
     </section>
 
     <!-- TAB: QR CODE -->
@@ -967,7 +995,7 @@ body::before,body::after{display:none !important;}
             </div>
             <div>
               <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
-                <label class="block text-xs font-bold text-[#1B4332]">📍 จุดส่ง-รับของ (ปักหมุดแบบ Grab) *</label>
+                <label class="block text-xs font-bold text-[#1B4332]">📍 จุดส่ง-รับของ (ปักหมุด) *</label>
                 <div class="flex items-center gap-2">
                   <button type="button" onclick="openGrabMapPicker('cart_dropoff')" class="px-2.5 py-0.5 rounded-lg bg-[#1E4D2B] text-white text-[11px] font-bold hover:bg-[#14361D] shadow-sm">🗺️ ปักหมุดบนแผนที่</button>
                   <button type="button" onclick="captureCartGPS()" class="text-[11px] font-bold text-[#2D6A4F] hover:text-[#1B4332] underline">📡 GPS ปัจจุบัน</button>
@@ -1031,7 +1059,7 @@ body::before,body::after{display:none !important;}
           </div>
                         <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs text-[#132E1A]">
             <div class="flex justify-between">
-              <span>ค่าธรรมเนียมการยืมเหมาจ่าย (คิดตามจำนวนใบคำขอแยกตามหมู่บ้านเจ้าของคลัง):</span>
+              <span>ค่าซ่อมบำรุงเหมาจ่าย (คิดตามจำนวนใบคำขอแยกตามหมู่บ้านเจ้าของคลัง):</span>
               <span class="font-bold" id="cartSummaryBorrowFee">300 บาท</span>
             </div>
             <div class="flex justify-between">
@@ -1111,7 +1139,7 @@ body::before,body::after{display:none !important;}
         <div>
           <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
             <label class="block font-medium">📍 สถานที่นำไปใช้งาน / จุดส่งของ *</label>
-            <button type="button" onclick="openGrabMapPicker('single_dropoff')" class="px-2.5 py-1 rounded-lg bg-[#1E4D2B] text-white text-xs font-bold hover:bg-[#14361D]">🗺️ ปักหมุดแบบ Grab</button>
+            <button type="button" onclick="openGrabMapPicker('single_dropoff')" class="px-2.5 py-1 rounded-lg bg-[#1E4D2B] text-white text-xs font-bold hover:bg-[#14361D]">🗺️ ปักหมุด</button>
           </div>
           <input id="borrowLocation" type="text" required placeholder="ระบุสถานที่ใช้งานจริง หรือปักหมุดบนแผนที่" class="w-full px-3 py-2 rounded-xl border" />
           <div class="grid grid-cols-2 gap-2 mt-1.5">
@@ -1144,7 +1172,7 @@ body::before,body::after{display:none !important;}
 
         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-xs text-[#132E1A]">
           <div class="flex justify-between">
-            <span>ค่าธรรมเนียมการยืมเหมาจ่าย (1 ใบคำขอ):</span>
+            <span>ค่าซ่อมบำรุงเหมาจ่าย (1 ใบคำขอ):</span>
             <span class="font-bold">300 บาท</span>
           </div>
           <div class="flex justify-between">
@@ -1156,7 +1184,6 @@ body::before,body::after{display:none !important;}
             <span id="singleSummaryGrandTotal">300 บาท</span>
           </div>
           <div class="text-[11px] text-amber-800">* ราคานี้ไม่รวมค่าปรับกรณีคืนล่าช้า ชำรุด หรือสูญหาย</div>
-        </div>
         </div>
         <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2 text-xs text-amber-950">
           <div class="font-semibold">⚖️ อัตราค่าซ่อมบำรุงและค่าปรับของรายการนี้</div>
@@ -1446,8 +1473,22 @@ body::before,body::after{display:none !important;}
 
     // ชุดสถานะกลาง ใช้ร่วมกันทุกหน้าเพื่อไม่ให้ตัวกรอง/เงื่อนไขไม่ตรงกัน
     const BORROW_ACTIVE_STATUSES = ['กำลังยืม', 'รอคืน', 'เกินกำหนดคืน'];
-    const BORROW_PENDING_APPROVAL_STATUSES = ['รอผู้ใหญ่บ้านตรวจสอบ', 'ผ่านการรับรองจากหมู่บ้านต้นทาง', 'รอผู้ดูแลอนุมัติ'];
+    // 'รออนุมัติ' เป็นสถานะรุ่นเก่าที่ยังมีในฐานข้อมูล ให้ถือเป็นรออนุมัติเช่นกัน
+    const BORROW_PENDING_APPROVAL_STATUSES = ['รอผู้ใหญ่บ้านตรวจสอบ', 'ผ่านการรับรองจากหมู่บ้านต้นทาง', 'รอผู้ดูแลอนุมัติ', 'รออนุมัติ'];
     const BORROW_STATUS_FILTER_OPTIONS = ['รอผู้ดูแลอนุมัติ', 'อนุมัติแล้ว', 'กำลังยืม', 'รอคืน', 'เกินกำหนดคืน', 'คืนเรียบร้อย', 'คืนไม่ครบหรือชำรุด', 'ปฏิเสธคำขอ', 'ยกเลิกคำขอ'];
+    // สถานะ "เกินกำหนดคืน" ระบบไม่ได้บันทึกลงฐานข้อมูล จึงคำนวณจากวันกำหนดคืนแทน
+    // (กำลังยืม/รอคืน ที่เลยวันกำหนดคืนแล้ว) ใช้ร่วมกันทั้งกราฟ ตัวกรอง และป้ายสถานะ
+    function getEffectiveBorrowStatus(r) {
+      const st = r?.status || 'ไม่ระบุ';
+      if (BORROW_PENDING_APPROVAL_STATUSES.includes(st)) return 'รอผู้ดูแลอนุมัติ';
+      if (st === 'กำลังยืม' || st === 'รอคืน') {
+        const due = String(r.return_date || '').slice(0, 10);
+        const { ret } = getBorrowDeliveries(r.id);
+        const penaltyStopped = Boolean(ret && (ret.penalty_stopped_at || ret.picked_up_at || ['DELIVERED', 'COMPLETED'].includes(ret.status)));
+        if (due && due < getTodayLocalISO() && !penaltyStopped) return 'เกินกำหนดคืน';
+      }
+      return st;
+    }
     let currentAdminSubTab = 'approvals';
 
     let logisticsJobStates = {};
@@ -1760,6 +1801,7 @@ body::before,body::after{display:none !important;}
     }
 
     function updateUIForAuth() {
+      applyVillageScope();
       const guestEl = document.getElementById('guestActions');
       const userEl = document.getElementById('userActions');
       document.querySelectorAll('.auth-only').forEach(el => el.classList.toggle('hidden', !currentProfile));
@@ -1821,16 +1863,38 @@ async function markAllNotifsRead() {
   renderNotifications();
   showToast('ทำเครื่องหมายว่าอ่านการแจ้งเตือนทั้งหมดแล้ว', 'success');
 }
+    // ผู้ดูแลหมู่บ้านเห็นและจัดการได้เฉพาะหมู่บ้านของตัวเอง
+    function isOutsideMyVillage(villageId) {
+      return currentProfile?.role === 'village_admin' && villageId !== currentProfile.village_id;
+    }
+
+    function isMyVillage(villageId) {
+      return !!currentProfile?.village_id && villageId === currentProfile.village_id;
+    }
+
+    function applyVillageScope() {
+      const locked = currentProfile?.role === 'village_admin';
+      const opts = villages.filter(v => !isOutsideMyVillage(v.id))
+        .map(v => `<option value="${v.id}">${escapeHtml(v.name)} (หมู่ ${v.moo})</option>`).join('');
+      const filter = document.getElementById('villageFilter');
+      const previous = filter.value;
+      filter.innerHTML = (locked ? '' : '<option value="">ทุกหมู่บ้าน</option>') + opts;
+      if ([...filter.options].some(o => o.value === previous)) filter.value = previous;
+      document.getElementById('itemVillage').innerHTML = villages.filter(v => isMyVillage(v.id))
+        .map(v => `<option value="${v.id}">${escapeHtml(v.name)} (หมู่ ${v.moo})</option>`).join('');
+      window.renderDynamicCustomSelect('villageFilter');
+      renderItems();
+    }
+
     function populateSelects() {
       const vOpts = villages.map(v => `<option value="${v.id}">${escapeHtml(v.name)} (หมู่ ${v.moo})</option>`).join('');
       const cOpts = categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-      document.getElementById('villageFilter').innerHTML = `<option value="">ทุกหมู่บ้าน</option>${vOpts}`;
       document.getElementById('categoryFilter').innerHTML = `<option value="">ทุกหมวดหมู่</option>${cOpts}`;
       document.getElementById('regVillage').innerHTML = vOpts || '<option value="">-- ยังไม่มีหมู่บ้านในระบบ --</option>';
       document.getElementById('editVillageId').innerHTML = vOpts;
-      document.getElementById('itemVillage').innerHTML = vOpts;
       document.getElementById('itemCategory').innerHTML = cOpts;
       populateSponsorSelect();
+      applyVillageScope();
     }
 
     // =========================================================================
@@ -1882,8 +1946,7 @@ async function markAllNotifsRead() {
           showToast('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน', 'error');
           return;
         }
-        const isFirstUser = profiles.length === 0;
-        if (!village_id && !isFirstUser) {
+        if (!village_id) {
           showToast('กรุณาเลือกหมู่บ้านที่อาศัยอยู่', 'error');
           return;
         }
@@ -1919,8 +1982,8 @@ async function markAllNotifsRead() {
           village_id,
           house_number,
           avatar_url,
-          role: isFirstUser ? 'super_admin' : 'citizen',
-          is_verified: isFirstUser
+          role: 'citizen',
+          is_verified: false
         });
         if (profErr) {
           showToast('บันทึกโปรไฟล์ไม่สำเร็จ: ' + profErr.message, 'error');
@@ -2085,6 +2148,7 @@ async function markAllNotifsRead() {
       const vil = document.getElementById('villageFilter').value;
 
       const filtered = items.filter(it => {
+        if (isOutsideMyVillage(it.village_id)) return false;
         const matchQ = !q || it.name.toLowerCase().includes(q) || (it.description || '').toLowerCase().includes(q) || (it.storage_location || '').toLowerCase().includes(q);
         const matchC = !cat || it.category_id === cat;
         const matchV = !vil || it.village_id === vil;
@@ -2845,7 +2909,10 @@ function getBorrowDeliveries(borrowId) {
       // รายการที่คืนแล้ว (ครบหรือไม่ครบ) ปฏิเสธ ยกเลิก หรือยังไม่ส่งมอบ จะไม่สะสมค่าปรับเพิ่ม
       if (!dueStr || !BORROW_ACTIVE_STATUSES.includes(req?.status)) return none();
 
-      const stoppedAt = retDelivery?.penalty_stopped_at || retDelivery?.picked_up_at || null;
+      // หยุดคิดค่าปรับเมื่อมีเหตุการณ์ใดเหตุการณ์หนึ่งเกิดก่อน: คนขับรับของคืน / ปิดงานขนส่งขากลับ / ผู้ดูแลบันทึกรับคืนเข้าคลัง
+      const tripClosedAt = ['DELIVERED', 'COMPLETED'].includes(retDelivery?.status)
+        ? (retDelivery.completed_at || retDelivery.delivered_at || retDelivery.updated_at || null) : null;
+      const stoppedAt = retDelivery?.penalty_stopped_at || retDelivery?.picked_up_at || tripClosedAt || null;
       const compareDateStr = stoppedAt ? toLocalISODate(stoppedAt) : getTodayLocalISO();
       if (!compareDateStr || compareDateStr <= dueStr) return none(Boolean(stoppedAt), stoppedAt);
 
@@ -2883,11 +2950,11 @@ function getBorrowDeliveries(borrowId) {
       const mine = borrowRequests
         .filter(r => r.borrower_id === currentProfile.id)
         .filter(r => {
-          if (statusFilter && r.status !== statusFilter) return false;
+          if (statusFilter && getEffectiveBorrowStatus(r) !== statusFilter) return false;
           if (!q) return true;
           const codeMatch = String(r.request_code || '').toLowerCase().includes(q);
           const locMatch = String(r.usage_location || '').toLowerCase().includes(q);
-          const statusMatch = String(r.status || '').toLowerCase().includes(q);
+          const statusMatch = String(getEffectiveBorrowStatus(r) || '').toLowerCase().includes(q);
           const itemsMatch = (r.borrow_request_items || []).some(x =>
             String(x.items?.name || '').toLowerCase().includes(q)
           );
@@ -2922,7 +2989,7 @@ const outboundPinHtml = ((outbound || legacyDriver) && !isCompleted && (!outboun
           ? `<div class="mt-2 p-2.5 rounded-xl bg-[#F2F8F0] border border-[#95C28E] flex flex-wrap items-center justify-between gap-2 text-xs">
                <div>
                  <div class="font-bold text-[#132E1A]">🚚 ขาไป (OUTBOUND • ${outbound?.delivery_code || 'OUT'})</div>
-                 <div class="text-gray-600">คนขับส่งมอบ: <b>${escapeHtml(outbound?.driver_name || legacyDriver?.name || 'กำลังค้นหาคนขับ')}</b> • สถานะ: <b>${translateDeliveryStatus(outbound?.status || 'SEARCHING_DRIVER')}</b></div>
+                 <div class="text-gray-600">คนขับส่งมอบ: <b>${escapeHtml(outbound?.driver_name || legacyDriver?.name || 'กำลังค้นหาคนขับ')}</b> • สถานะ: <b>${translateDeliveryStatus(outbound?.status || 'SEARCHING_DRIVER', true)}</b></div>
                </div>
              </div>`
           : '';
@@ -2930,7 +2997,7 @@ const outboundPinHtml = ((outbound || legacyDriver) && !isCompleted && (!outboun
         const returnBoxHtml = ret
           ? `<div class="mt-2 p-3 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                <div class="space-y-0.5">
-                 <div class="font-bold text-blue-950">🔄 ขากลับ (RETURN • ${ret.delivery_code || 'RET'}) • สถานะ: ${translateDeliveryStatus(ret.status)}</div>
+                 <div class="font-bold text-blue-950">🔄 ขากลับ (RETURN • ${ret.delivery_code || 'RET'}) • สถานะ: ${translateDeliveryStatus(ret.status, true)}</div>
                  <div class="text-blue-900">คนขับรับคืน: <b>${escapeHtml(ret.driver_name || 'กำลังค้นหาคนขับในรัศมี ' + (ret.search_radius_km || 2) + ' กม.')}</b> | ค่าขนส่งขากลับ: <b>${Number(ret.fare || 0).toLocaleString()}</b> บาท</div>
                  ${ret.penalty_stopped_at ? `<div class="text-emerald-800 font-semibold">✅ หยุดคิดค่าปรับคืนล่าช้าแล้วเมื่อ: ${new Date(ret.penalty_stopped_at).toLocaleString('th-TH')}</div>` : ''}
                </div>
@@ -2950,7 +3017,7 @@ const outboundPinHtml = ((outbound || legacyDriver) && !isCompleted && (!outboun
             <div class="space-y-1 flex-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-sm text-[#19381B]">${r.request_code}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.status === 'คืนไม่ครบหรือชำรุด' ? 'bg-red-100 text-red-800' : 'bg-[#D8F3DC] text-[#1B4332]'}">${r.status}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${['คืนไม่ครบหรือชำรุด', 'เกินกำหนดคืน'].includes(getEffectiveBorrowStatus(r)) ? 'bg-red-100 text-red-800' : 'bg-[#D8F3DC] text-[#1B4332]'}">${getEffectiveBorrowStatus(r)}</span>
               </div>
               <div class="font-semibold text-sm sm:text-base">${(r.borrow_request_items || []).map(x => `${escapeHtml(x.items?.name || '-')} (ขอ ${x.requested_qty} ชิ้น${x.approved_qty ? ` / อนุมัติ ${x.approved_qty} ชิ้น` : ''})`).join(', ') || '-'}</div>
               <div class="text-xs text-gray-600">รับวันที่: ${r.pickup_date} | คืนวันที่: ${r.return_date} | สถานที่: ${escapeHtml(r.usage_location)}</div>
@@ -2959,6 +3026,8 @@ const outboundPinHtml = ((outbound || legacyDriver) && !isCompleted && (!outboun
               ${returnSummary}
               ${outboundPinHtml}
               ${returnBoxHtml}
+              ${outbound ? deliveryTrackingHtml(outbound, 'ขาไป') : ''}
+              ${ret ? deliveryTrackingHtml(ret, 'ขากลับ') : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
             ${canRequestReturn ? `<button type="button" onclick="openReturnRequestModal('${r.id}')" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold">🔄 แจ้งคืนสินค้า (เรียกรถรับคืน)</button>` : ''}
@@ -3200,7 +3269,7 @@ if (charges.total > 0) {
 
     <div class="summary-box">
       <div style="font-weight:700;color:#1B4332;margin-bottom:4px;">สรุปค่าบริการและค่าใช้จ่ายของผู้ขอยืม</div>
-      <div class="summary-row"><span>1. ค่าบริการยืมทรัพยากรส่วนรวมชุมชน:</span><span>${charges.borrowFee.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span></div>
+      <div class="summary-row"><span>1. ค่าซ่อมบำรุง:</span><span>${charges.borrowFee.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span></div>
       <div class="summary-row"><span>2. ค่าบริการขนส่งชุมชนรวม:</span><span>${deliveryFeeBreakdown}</span></div>
       <div class="summary-row"><span>3. ค่าซ่อมแซม / ค่าปรับ (ตามผลตรวจรับคืน):</span><span>${repairFee.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span></div>
       <div class="summary-row summary-total"><span>รวมยอดชำระสุทธิทั้งสิ้น:</span><span>${totalExpense.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span></div>
@@ -3231,6 +3300,13 @@ if (charges.total > 0) {
       printWin.document.write(htmlDoc);
       printWin.document.close();
     }
+    function switchSuperSubTab(key) {
+      document.querySelectorAll('.sup-sub-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'supSub-' + key));
+      document.querySelectorAll('.sup-sub-btn').forEach(b => {
+        b.className = 'sup-sub-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-center ' + (b.dataset.sup === key ? 'bg-[#1B4332] text-white' : 'bg-[#D8F3DC] text-[#1B4332]');
+      });
+    }
+
     function switchAdminSubTab(subTab) {
       currentAdminSubTab = subTab;
       document.querySelectorAll('.adm-sub-panel').forEach(panel => {
@@ -3256,7 +3332,7 @@ function renderAdminRequestsList() {
         ? borrowRequests
         : borrowRequests.filter(r => String(r.owner_village_id || '') === String(currentProfile.village_id || '')))
         .filter(r => {
-          if (statusFilter && r.status !== statusFilter) return false;
+          if (statusFilter && getEffectiveBorrowStatus(r) !== statusFilter) return false;
           if (!q) return true;
           const codeMatch = String(r.request_code || '').toLowerCase().includes(q);
           const borrowerMatch = String(r.profiles?.full_name || '').toLowerCase().includes(q);
@@ -3316,14 +3392,14 @@ if (isOwnerAdmin && !BORROW_PENDING_APPROVAL_STATUSES.includes(r.status) && pay.
     : '<span class="px-3 py-2 rounded-lg bg-emerald-100 text-emerald-900 text-xs font-bold">✅ ชำระแล้ว</span>';
 }
 const itemsText = (r.borrow_request_items || []).map(x => (x.items?.name || '-') + ' (' + x.requested_qty + ' ชิ้น)').join(', ') || '-';
-        const badgeClass = r.status === 'คืนไม่ครบหรือชำรุด' ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-900';
+        const badgeClass = ['คืนไม่ครบหรือชำรุด', 'เกินกำหนดคืน'].includes(getEffectiveBorrowStatus(r)) ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-900';
 
         return (
           '<div class="w-full p-3.5 sm:p-4 rounded-xl border border-gray-200 bg-[#FAF8F5] flex flex-col md:flex-row md:items-center justify-between gap-3">' +
             '<div class="space-y-1 text-xs sm:text-sm min-w-0">' +
               '<div class="flex flex-wrap items-center gap-2">' +
                 '<span class="font-bold">' + (r.request_code || '-') + '</span>' +
-                '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ' + badgeClass + '">' + (r.status || '-') + '</span>' +
+                '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ' + badgeClass + '">' + (getEffectiveBorrowStatus(r) || '-') + '</span>' +
                 scopeBadge +
               '</div>' +
               '<div>ผู้ขอ: <b>' + (r.profiles?.full_name || '-') + '</b> (' + (r.profiles?.member_code || '') + ') | หมู่บ้านผู้ยืม: ' + (r.origin?.name || '-') + ' → เจ้าของ: <b>' + (r.owner?.name || '-') + '</b></div>' +
@@ -3436,7 +3512,7 @@ const itemsText = (r.borrow_request_items || []).map(x => (x.items?.name || '-')
       switchAdminSubTab(currentAdminSubTab);
       renderAdminRequestsList();
       const memBox = document.getElementById('adminMembersList');
-      const vMembers = currentProfile.role === 'super_admin' ? profiles : profiles.filter(p => p.village_id === currentProfile.village_id);
+      const vMembers = profiles.filter(p => isMyVillage(p.village_id)).sort((a, b) => Number(!!a.is_verified) - Number(!!b.is_verified));
       memBox.innerHTML = `
         <table class="w-full text-left text-xs border-collapse">
           <thead><tr class="bg-[#D8F3DC] text-[#1B4332]"><th class="p-2.5">รหัส</th><th class="p-2.5">ชื่อ-นามสกุล</th><th class="p-2.5">โทร</th><th class="p-2.5">บ้านเลขที่</th><th class="p-2.5">สถานะ</th><th class="p-2.5">จัดการ</th></tr></thead>
@@ -3456,7 +3532,7 @@ const itemsText = (r.borrow_request_items || []).map(x => (x.items?.name || '-')
       `;
 
       const invBox = document.getElementById('adminInventoryList');
-      const vItems = currentProfile.role === 'super_admin' ? items : items.filter(i => i.village_id === currentProfile.village_id);
+      const vItems = items.filter(i => isMyVillage(i.village_id));
       invBox.innerHTML = `
         <table class="w-full text-left text-xs border-collapse">
           <thead><tr class="bg-[#D8F3DC] text-[#1B4332]"><th class="p-2.5">ชื่อสิ่งของ</th><th class="p-2.5">ทั้งหมด</th><th class="p-2.5">พร้อมยืม</th><th class="p-2.5">ถูกจอง</th><th class="p-2.5">กำลังยืม</th><th class="p-2.5">ชำรุด</th><th class="p-2.5">จัดการ</th></tr></thead>
@@ -3818,6 +3894,10 @@ function openLogisticsModal(reqId, mode) {
 
           // ซิงก์สถานะงานขนส่งขากลับ (RETURN) หากมีงานที่ยังไม่ปิดให้สอดคล้องกับการตรวจรับคืนเข้าคลัง
           const { ret: activeRetDel } = getBorrowDeliveries(reqId);
+          // บันทึกเวลาหยุดคิดค่าปรับ ณ ตอนที่ผู้ดูแลบันทึกรับของคืนเข้าคลัง (ถ้ายังไม่เคยหยุดมาก่อน)
+          if (activeRetDel && !activeRetDel.penalty_stopped_at && !activeRetDel.picked_up_at) {
+            await sb.from('deliveries').update({ penalty_stopped_at: new Date().toISOString() }).eq('id', activeRetDel.id);
+          }
           if (activeRetDel && activeRetDel.status !== 'COMPLETED' && activeRetDel.status !== 'CANCELLED') {
             if (activeRetDel.driver_id) {
               const closedOk = await confirmDeliveryCompletedAndRecordEarning(activeRetDel.id, true);
@@ -3850,7 +3930,17 @@ function openLogisticsModal(reqId, mode) {
     }
 
     async function verifyMember(userId) {
-      const { error } = await sb.from('profiles').update({ is_verified: true, verified_by: currentProfile.id, verified_at: new Date().toISOString() }).eq('id', userId);
+      const member = profiles.find(p => String(p.id) === String(userId));
+      const allowed = ['village_admin', 'super_admin'].includes(currentProfile?.role) && isMyVillage(member?.village_id);
+      if (!allowed) {
+        showToast('ยืนยันได้เฉพาะสมาชิกในหมู่บ้านของคุณ', 'error');
+        return;
+      }
+      let query = sb.from('profiles').update({ is_verified: true, verified_by: currentProfile.id, verified_at: new Date().toISOString() }).eq('id', userId);
+      // กันกรณีสมาชิกย้ายหมู่บ้านหลังจากหน้าจอโหลดข้อมูลแล้ว
+      query = query.eq('village_id', currentProfile.village_id);
+      const { data: updated, error: updateError } = await query.select('id');
+      const error = updateError || (!updated?.length ? { message: 'ไม่มีสิทธิ์หรือข้อมูลสมาชิกเปลี่ยนไปแล้ว กรุณารีเฟรช' } : null);
       if (error) {
         showToast('ยืนยันตัวตนไม่สำเร็จ: ' + error.message, 'error');
         return;
@@ -3892,6 +3982,10 @@ function openLogisticsModal(reqId, mode) {
         const name = document.getElementById('itemName').value.trim();
         const category_id = document.getElementById('itemCategory').value || null;
         const village_id = document.getElementById('itemVillage').value;
+        if (!isMyVillage(village_id) || (existingItem && !isMyVillage(existingItem.village_id))) {
+          showToast('เพิ่มหรือแก้ไขได้เฉพาะทรัพยากรในหมู่บ้านของคุณ', 'error');
+          return;
+        }
         const storage_location = document.getElementById('itemStorage').value.trim();
         const description = document.getElementById('itemDesc').value.trim();
         const sponsor_id = document.getElementById('itemSponsor')?.value || null;
@@ -3959,22 +4053,135 @@ function openLogisticsModal(reqId, mode) {
         closeModal('itemModal');
         await loadAllData();
       } catch (err) {
-        console.error('Save item error:', err);
-        showToast('เกิดข้อผิดพลาดในการบันทึกรายการ: ' + (err?.message || err), 'error');
+        showToast('เกิดข้อผิดพลาดในการบันทึกรายการ', 'error');
       }
     }
 
     // =========================================================================
     // 8. SUPER ADMIN & REPORTS
     // =========================================================================
+    // กราฟแท่งแนวนอน: rows = [[ชื่อ, จำนวน], ...]
+    function barChartHtml(rows, color) {
+      const max = Math.max(1, ...rows.map(r => r[1]));
+      return rows.map(([label, value]) => `<div class="text-xs mb-2">
+          <div class="flex justify-between gap-2"><span>${escapeHtml(label)}</span><b>${value.toLocaleString('th-TH')}</b></div>
+          <div style="background:#EEF3EA;border-radius:6px;height:10px;"><div style="width:${value / max * 100}%;background:${color};border-radius:6px;height:10px;"></div></div>
+        </div>`).join('') || '<p class="text-gray-500 text-xs">ยังไม่มีข้อมูล</p>';
+    }
+
+const reportCharts = [];
+
+    function renderReportCharts() {
+      const box = document.getElementById('repCharts');
+      if (!box) return;
+      if (!window.Chart) { box.innerHTML = '<p class="text-gray-500 text-sm">โหลดกราฟไม่สำเร็จ กรุณารีเฟรชหน้า</p>'; return; }
+      reportCharts.splice(0).forEach(c => c.destroy());
+
+      const palette = ['#1B4332', '#2D6A4F', '#52B788', '#D4A017', '#E07A5F', '#3D5A80', '#8D6A9F', '#6C757D', '#A3B18A'];
+      const now = new Date();
+      const months = Array.from({ length: 6 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 5 + i, 1));
+      const inMonth = (r, m) => {
+        const d = new Date(r.created_at || r.pickup_date);
+        return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
+      };
+      const countBy = (list, key) => list.reduce((o, x) => { const k = key(x); o[k] = (o[k] || 0) + 1; return o; }, {});
+      const statusCounts = countBy(borrowRequests, r => getEffectiveBorrowStatus(r));
+      const statusOrder = [...BORROW_STATUS_FILTER_OPTIONS, ...Object.keys(statusCounts).filter(k => !BORROW_STATUS_FILTER_OPTIONS.includes(k))].filter(k => statusCounts[k]);
+      const statusColors = { 'รอผู้ดูแลอนุมัติ': '#D4A017', 'อนุมัติแล้ว': '#52B788', 'กำลังยืม': '#2D6A4F', 'รอคืน': '#3D5A80', 'เกินกำหนดคืน': '#C0392B', 'คืนเรียบร้อย': '#1B4332', 'คืนไม่ครบหรือชำรุด': '#E07A5F', 'ปฏิเสธคำขอ': '#8D6A9F', 'ยกเลิกคำขอ': '#6C757D' };
+      const cats = items.reduce((o, i) => {
+        const k = i.item_categories?.name || 'ไม่ระบุหมวดหมู่';
+        o[k] = (o[k] || 0) + (i.total_qty || 0);
+        return o;
+      }, {});
+      const vNames = villages.map(v => `${v.name} (หมู่ ${v.moo})`);
+      const sumQty = (id, fn) => items.filter(i => i.village_id === id).reduce((n, i) => n + fn(i), 0);
+      const members = (id, ok) => profiles.filter(p => p.village_id === id && !!p.is_verified === ok).length;
+      const bar = (label, data, color) => ({ label, data, backgroundColor: color, borderRadius: 6, maxBarThickness: 36 });
+      const count = { beginAtZero: true, ticks: { precision: 0 } };
+
+      const configs = [
+        ['แนวโน้มคำขอยืมรายเดือน', 'md:col-span-2', {
+          type: 'line',
+          data: { labels: months.map(m => m.toLocaleDateString('th-TH', { month: 'short', year: '2-digit' })),
+            datasets: [{ label: 'คำขอยืม', data: months.map(m => borrowRequests.filter(r => inMonth(r, m)).length),
+              borderColor: '#2D6A4F', backgroundColor: 'rgba(82,183,136,.2)', fill: true, tension: .3, pointRadius: 4 }] },
+          options: { scales: { y: count } }
+        }],
+        ['สัดส่วนสถานะคำขอยืม', '', {
+          type: 'doughnut',
+          data: { labels: statusOrder, datasets: [{ data: statusOrder.map(k => statusCounts[k]), backgroundColor: statusOrder.map((k, i) => statusColors[k] || palette[i % palette.length]) }] },
+          options: { cutout: '62%' }
+        }],
+        ['ทรัพยากรตามหมวดหมู่ (ชิ้น)', '', {
+          type: 'polarArea',
+          data: { labels: Object.keys(cats), datasets: [{ data: Object.values(cats), backgroundColor: palette.map(c => c + 'CC') }] },
+          options: { scales: { r: { beginAtZero: true, ticks: { precision: 0 } } } }
+        }],
+        ['ทรัพยากรทั้งหมดเทียบกับที่ถูกจอง/ยืม', '', {
+          type: 'bar',
+          data: { labels: vNames, datasets: [
+            bar('ทั้งหมด', villages.map(v => sumQty(v.id, i => i.total_qty || 0)), '#2D6A4F'),
+            bar('จอง/ยืมอยู่', villages.map(v => sumQty(v.id, i => (i.reserved_qty || 0) + (i.borrowed_qty || 0))), '#D4A017')] },
+          options: { scales: { y: count } }
+        }],
+        ['สมาชิกแต่ละหมู่บ้าน', '', {
+          type: 'bar',
+          data: { labels: vNames, datasets: [
+            bar('ยืนยันแล้ว', villages.map(v => members(v.id, true)), '#1B4332'),
+            bar('รอยืนยัน', villages.map(v => members(v.id, false)), '#E07A5F')] },
+          options: { scales: { x: { stacked: true }, y: { ...count, stacked: true } } }
+        }]
+      ];
+
+      box.innerHTML = configs.map(([title, span], i) =>
+        `<div class="card p-4 ${span}"><h3 class="font-bold text-sm mb-3">${title}</h3>
+          <div style="position:relative;height:260px;"><canvas id="repChart${i}" role="img" aria-label="${title}"></canvas></div></div>`).join('');
+
+      Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+      configs.forEach(([, , cfg], i) => {
+        Object.assign(cfg.options, { responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
+          plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } } });
+        reportCharts.push(new Chart(document.getElementById('repChart' + i), cfg));
+      });
+    }
+
+        // งบซ่อมบำรุง = ค่าซ่อมบำรุงเหมาจ่ายที่ยืนยันรับเงินแล้ว แยกตามหมู่บ้านเจ้าของของ
+    function maintenanceBudget(villageId) {
+      return borrowRequests
+        .filter(r => String(r.owner_village_id) === String(villageId))
+        .reduce((sum, r) => {
+          const { borrowFee, paid } = getRequestCharges(r);
+          const got = Math.min(paid, borrowFee);
+          return { received: sum.received + got, pending: sum.pending + (borrowFee - got) };
+        }, { received: 0, pending: 0 });
+    }
+
+    function renderMaintenanceBudget() {
+      const row = v => {
+        const b = maintenanceBudget(v.id);
+        return `<div class="flex flex-wrap justify-between gap-2 p-2 rounded-lg bg-[#FAF8F5] text-sm">
+          <span>${escapeHtml(v.name)} (หมู่ ${v.moo})</span>
+          <span><b class="text-emerald-800">รับแล้ว ${b.received.toLocaleString('th-TH')} บาท</b> • <span class="text-amber-700">รอรับ ${b.pending.toLocaleString('th-TH')} บาท</span></span></div>`;
+      };
+      const fill = (id, list) => {
+        const box = document.getElementById(id);
+        if (box) box.innerHTML = '<h3 class="font-bold text-base mb-2">🛠️ งบซ่อมบำรุง</h3><div class="space-y-2">' +
+          (list.map(row).join('') || '<p class="text-gray-500 text-xs">ยังไม่มีข้อมูลหมู่บ้าน</p>') + '</div>';
+      };
+      fill('admMaintBudget', villages.filter(v => isMyVillage(v.id)));
+      fill('repMaintBudget', villages);
+    }
+
     function renderSuperAdminPanel() {
+      renderMaintenanceBudget();
+      renderReportCharts();
       document.getElementById('repMembers').textContent = profiles.length;
       document.getElementById('repVillages').textContent = villages.length;
       document.getElementById('repItems').textContent = items.length;
       const returnedCount = borrowRequests.filter(r => r.status === 'คืนเรียบร้อย').length;
       document.getElementById('repBorrows').textContent = `${borrowRequests.length} / ${returnedCount}`;
       const today = getTodayLocalISO();
-      const overdue = borrowRequests.filter(r => BORROW_ACTIVE_STATUSES.includes(r.status) && r.return_date < today).length;
+      const overdue = borrowRequests.filter(r => getEffectiveBorrowStatus(r) === 'เกินกำหนดคืน').length;
       document.getElementById('repOverdue').textContent = overdue;
 
       const counts = {};
@@ -3985,9 +4192,7 @@ function openLogisticsModal(reqId, mode) {
         });
       });
       const sortedTop = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      document.getElementById('topItemsList').innerHTML = sortedTop.length
-        ? sortedTop.map(([n, c], idx) => `<div class="flex justify-between p-2 rounded-lg bg-[#FAF8F5]"><span>${idx + 1}. ${n}</span><b>${c} ชิ้น</b></div>`).join('')
-        : '<p class="text-gray-500 text-xs">ยังไม่มีสถิติการยืม</p>';
+      document.getElementById('topItemsList').innerHTML = barChartHtml(sortedTop, '#52796F');
 
       document.getElementById('villageSummaryList').innerHTML = villages.map(v => {
         const vItems = items.filter(i => i.village_id === v.id);
@@ -4143,7 +4348,7 @@ function openLogisticsModal(reqId, mode) {
       borrowRequests.forEach(r => {
         rows.push([r.request_code, r.profiles?.full_name || '', r.origin?.name || '', r.owner?.name || '', r.pickup_date, r.return_date, r.status]);
       });
-      const csv = '\uFEFF' + rows.map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const csv = '\uFEFF' + rows.map(e => e.map(v => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -4456,17 +4661,80 @@ function toggleNotifPanel() {
     // =========================================================================
     // 10. COMMUNITY LOGISTICS (DUAL-TRIP OUTBOUND & RETURN) & DRIVER EARNINGS
     // =========================================================================
-    function translateDeliveryStatus(st) {
+    function translateDeliveryStatus(st, forBorrower = false) {
       const map = {
         SEARCHING_DRIVER: 'กำลังค้นหาคนขับ',
         ASSIGNED: 'คนขับรับงานแล้ว (รอรับของ)',
         PICKED_UP: 'รับสินค้าแล้ว (หยุดคิดค่าปรับ)',
         IN_TRANSIT: 'กำลังขนส่ง',
         DELIVERED: 'ส่งถึงปลายทางแล้ว (รอยืนยัน)',
-        COMPLETED: 'ปิดงานสำเร็จ (บันทึกรายได้แล้ว)',
+        COMPLETED: forBorrower ? 'ปิดงานสำเร็จ' : 'ปิดงานสำเร็จ (บันทึกรายได้แล้ว)',
         CANCELLED: 'ยกเลิกเที่ยวขนส่ง'
       };
       return map[st] || st || 'รอดำเนินการ';
+    }
+
+    // ไทม์ไลน์ติดตามสถานะการขนส่งสำหรับผู้ยืม (สร้างจากเวลาที่บันทึกไว้ในงานขนส่ง ไม่แสดงข้อมูลรายได้คนขับ)
+    function deliveryTrackingHtml(del, label) {
+      if (!del) return '';
+      const isReturn = del.delivery_type === 'RETURN';
+      const st = del.status;
+      const closed = st === 'COMPLETED';
+      const delivered = closed || st === 'DELIVERED' || !!del.delivered_at;
+      const inTransit = delivered || ['PICKED_UP', 'IN_TRANSIT'].includes(st) || !!del.picked_up_at;
+      const accepted = inTransit || st === 'ASSIGNED' || !!del.accepted_at || !!del.driver_id;
+      const steps = [
+        { t: 'รับเข้าระบบ', done: true },
+        { t: 'คนขับรับงาน', done: accepted },
+        { t: 'ระหว่างขนส่ง', done: inTransit },
+        { t: isReturn ? 'ถึงคลังแล้ว' : 'ส่งถึงปลายทาง', done: delivered }
+      ];
+      const cur = steps.findIndex(x => !x.done);
+      const fmt = v => new Date(v).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+      const driverName = del.driver_name ? escapeHtml(del.driver_name) : '';
+
+      const events = [];
+      if (del.created_at) events.push([del.created_at, isReturn ? 'รับเข้าระบบ • เปิดงานรับคืนสินค้า กำลังค้นหาคนขับ' : 'รับเข้าระบบ • เปิดงานส่งมอบสินค้า กำลังค้นหาคนขับ']);
+      if (del.accepted_at) events.push([del.accepted_at, `คนขับ${driverName ? ' ' + driverName : ''} รับงานแล้ว รอรับสินค้า`]);
+      if (del.picked_up_at) events.push([del.picked_up_at, isReturn ? 'คนขับรับสินค้าคืนแล้ว • หยุดคิดค่าปรับล่าช้า' : 'คนขับรับสินค้าแล้ว กำลังนำส่งให้ผู้ยืม']);
+      if (del.delivered_at) events.push([del.delivered_at, isReturn ? 'ถึงคลังแล้ว รอผู้ดูแลตรวจรับ' : 'ส่งถึงปลายทางแล้ว กรุณาตรวจสินค้าและยืนยันรับของ']);
+      if (del.completed_at) events.push([del.completed_at, 'ปิดงานสำเร็จ']);
+      if (st === 'CANCELLED') events.push([del.updated_at || del.created_at, 'ยกเลิกเที่ยวขนส่ง']);
+      events.sort((a, b) => new Date(b[0]) - new Date(a[0]));
+
+      const circle = (x, i) => x.done
+        ? '<span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">✓</span>'
+        : (i === cur
+          ? '<span class="w-7 h-7 rounded-full bg-amber-400 text-[#19381B] text-xs font-bold flex items-center justify-center shrink-0 ring-4 ring-amber-100">' + (i + 1) + '</span>'
+          : '<span class="w-7 h-7 rounded-full bg-gray-200 text-gray-500 text-xs font-bold flex items-center justify-center shrink-0">' + (i + 1) + '</span>');
+      const stepper = steps.map((x, i) => `
+        <div class="flex-1 min-w-0 flex flex-col items-center">
+          <div class="w-full flex items-center">
+            <span class="flex-1 h-0.5 ${i === 0 ? 'opacity-0' : (x.done ? 'bg-emerald-500' : 'bg-gray-200')}"></span>
+            ${circle(x, i)}
+            <span class="flex-1 h-0.5 ${i === steps.length - 1 ? 'opacity-0' : (steps[i + 1].done ? 'bg-emerald-500' : 'bg-gray-200')}"></span>
+          </div>
+          <div class="mt-1 text-[10.5px] leading-tight text-center ${x.done ? 'text-emerald-800 font-semibold' : (i === cur ? 'text-amber-800 font-semibold' : 'text-gray-400')}">${x.t}</div>
+        </div>`).join('');
+
+      const list = events.map(([t, txt], i) => `
+        <li class="relative pl-4">
+          <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full ${i === 0 ? 'bg-emerald-600' : 'bg-white border-2 border-[#74C69D]'}"></span>
+          <div class="text-[11px] text-gray-500">${fmt(t)}</div>
+          <div class="text-xs ${i === 0 ? 'font-bold text-[#19381B]' : 'text-gray-700'}">${txt}</div>
+        </li>`).join('');
+
+      const headNow = st === 'CANCELLED' ? 'ยกเลิกเที่ยวขนส่ง' : (closed ? 'ปิดงานสำเร็จ' : (steps[cur]?.t || ''));
+      return `<details class="mt-2 rounded-xl border border-[#C6DFC0] bg-white" ${(!closed && st !== 'CANCELLED') ? 'open' : ''}>
+        <summary class="cursor-pointer px-3 py-2 text-xs font-bold text-[#132E1A] flex items-center justify-between gap-2">
+          <span>📍 ติดตามสถานะการขนส่ง${label} (${escapeHtml(del.delivery_code || '')})</span>
+          <span class="text-[11px] font-semibold ${closed ? 'text-emerald-700' : 'text-amber-700'}">${headNow}</span>
+        </summary>
+        <div class="px-3 pb-3 space-y-3">
+          <div class="flex items-start pt-1">${stepper}</div>
+          <ol class="border-l-2 border-[#B7D7B2] ml-2 space-y-2.5">${list}</ol>
+        </div>
+      </details>`;
     }
 
     function calculateTripSplit(fareAmount) {
@@ -4475,7 +4743,7 @@ function toggleNotifPanel() {
       const fundAmount = fare - driverEarning;
       return { fare, driverEarning, fundAmount };
     }
-// ค่าธรรมเนียมการยืมเหมาจ่ายต่อ 1 ใบคำขอ (ไม่รวมค่าขนส่งและค่าปรับ)
+// ค่าซ่อมบำรุงเหมาจ่ายต่อ 1 ใบคำขอ (ไม่รวมค่าขนส่งและค่าปรับ)
     const FLAT_BORROW_FEE = 300;
 
     function getBorrowFlatFeeFromLocation(locationStr) {
@@ -5143,6 +5411,18 @@ async function handleDriverConfirmPickupWithOtp(e) {
         note: 'คนขับนำสินค้าถึงจุดหมายปลายทางแล้ว'
       });
 
+      const arrBorrowerId = del.borrow_request?.borrower_id;
+      if (arrBorrowerId) {
+        await sendNotification(
+          arrBorrowerId,
+          'handover',
+          del.delivery_type === 'RETURN' ? 'คนขับนำสินค้าคืนถึงคลังแล้ว' : 'คนขับนำสินค้ามาถึงแล้ว',
+          del.delivery_type === 'RETURN'
+            ? `งานขนส่ง ${del.delivery_code} ถึงคลังแล้ว รอผู้ดูแลตรวจรับสินค้า`
+            : `งานขนส่ง ${del.delivery_code} ถึงปลายทางแล้ว กรุณาตรวจสินค้าและยืนยันรับของ`
+        );
+      }
+
       await loadLogisticsJobs();
       showToast('บันทึกส่งสินค้าถึงปลายทางแล้ว รอผู้รับยืนยันเพื่อปิดงานและรับรายได้', 'success');
     }
@@ -5229,6 +5509,12 @@ async function handleDriverConfirmPickupWithOtp(e) {
           `บันทึกรายได้งานขนส่ง ${del.delivery_type} สำเร็จ`,
           `งาน ${del.delivery_code} ปิดงานเรียบร้อย • รายได้สุทธิของคุณ ${earningText} บาท (รหัสอ้างอิง ${txRef})`
         );
+
+        const doneBorrowerId = del.borrow_request?.borrower_id;
+        if (doneBorrowerId) {
+          await sendNotification(doneBorrowerId, 'handover', `งานขนส่ง ${del.delivery_code} ปิดงานเรียบร้อยแล้ว`,
+            del.delivery_type === 'RETURN' ? 'ขั้นตอนรับคืนสินค้าเสร็จสิ้น' : 'การส่งมอบสินค้าเสร็จสิ้น');
+        }
 
         await logAudit('ปิดงานขนส่งและบันทึกรายได้คนขับแยกเที่ยว', 'driver_earnings', txRef, {
           delivery_id: del.id,
@@ -5750,7 +6036,7 @@ async function handleDriverConfirmPickupWithOtp(e) {
                   <div><b>อ้างอิงคำขอยืม:</b> ${del.borrow_request?.request_code || '-'} • <b>รายการ:</b> ${del.borrow_request ? formatLogisticsItems(del.borrow_request) : '-'}</div>
                   <div><b>จุดรับสินค้า:</b> ${escapeHtml(del.pickup_address)}</div>
                   <div><b>จุดส่งสินค้า:</b> ${escapeHtml(del.delivery_address)}</div>
-                  <div><b>คนขับรับผิดชอบเที่ยวนี:</b> ${del.driver_name ? `<b class="text-[#1E4D2B]">${escapeHtml(del.driver_name)}</b> (${del.driver_phone || '-'})` : '<span class="text-amber-700 font-semibold">กำลังค้นหาคนขับออนไลน์ในรัศมี ' + (del.search_radius_km || 2) + ' กม.</span>'}</div>
+                  <div><b>คนขับรับผิดชอบเที่ยวนี:</b> ${del.driver_name ? `<b class="text-[#1E4D2B]">${escapeHtml(del.driver_name)}</b> (${escapeHtml(del.driver_phone || '-')})` : '<span class="text-amber-700 font-semibold">กำลังค้นหาคนขับออนไลน์ในรัศมี ' + (del.search_radius_km || 2) + ' กม.</span>'}</div>
                   ${del.penalty_stopped_at ? `<div class="text-emerald-800 font-semibold">⏱️ หยุดคิดค่าปรับคืนล่าช้าแล้วเมื่อ: ${new Date(del.penalty_stopped_at).toLocaleString('th-TH')}</div>` : ''}
                   ${del.pickup_evidence_url ? `<div><a href="${escapeHtml(safeHttpUrl(del.pickup_evidence_url))}" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline font-semibold">🖼️ ดูภาพถ่ายหลักฐานตอนรับสินค้า</a></div>` : ''}
                 </div>
@@ -5950,8 +6236,8 @@ async function handleDriverConfirmPickupWithOtp(e) {
         : (deliveryAssignmentsList || []).slice(0, 20).map(a => `
             <div class="p-2.5 rounded-xl bg-[#FAF8F5] border flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span class="font-bold">${escapeHtml(a.driver_name)}</span> • สถานะ: <b>${a.assignment_status}</b>
-                ${a.cancel_reason ? ` • เหตุผล: <span class="text-red-600">${a.cancel_reason}</span>` : ''}
+                <span class="font-bold">${escapeHtml(a.driver_name)}</span> • สถานะ: <b>${escapeHtml(a.assignment_status)}</b>
+                ${a.cancel_reason ? ` • เหตุผล: <span class="text-red-600">${escapeHtml(a.cancel_reason)}</span>` : ''}
               </div>
               <div class="text-gray-400">${new Date(a.cancelled_at || a.accepted_at || a.offered_at).toLocaleString('th-TH')}</div>
             </div>
@@ -6207,6 +6493,7 @@ window.onload = function() { window.print(); };<\/script>
     function openEditItemModal(itemId) {
       const it = items.find(i => i.id === itemId);
       if (!it) return;
+      if (!isMyVillage(it.village_id)) { showToast('แก้ไขได้เฉพาะทรัพยากรในหมู่บ้านของคุณ', 'error'); return; }
 
       document.getElementById('editItemId').value = it.id;
       document.querySelector('#itemModal h3').textContent = '✏️ แก้ไขรายการในคลังชุมชน';
@@ -6320,7 +6607,10 @@ window.onload = function() { window.print(); };<\/script>
             : '<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-semibold">ไม่แสดง</span>';
           return `<div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-[#F6F7F2]">
             <div class="min-w-0"><b>${escapeHtmlAttr(s.name)}</b> • ${t.icon || ''} ${t.label || s.tier} • ${Number(s.amount_baht || 0).toLocaleString()} บาท ${s.end_date ? '• ถึง ' + escapeHtmlAttr(s.end_date) : ''}</div>
-            <div class="flex items-center gap-1.5">${status}
+            <div class="flex flex-wrap items-center gap-1.5">${status}
+            ${s.end_date && String(s.end_date) < getTodayLocalISO() ? `<span class="text-red-700 font-semibold">หมดสัญญา</span>
+            <label class="flex items-center gap-1">ต่อถึง <input type="date" id="spRenew-${s.id}" min="${getTodayLocalISO()}" value="${Number(getTodayLocalISO().slice(0, 4)) + 1}-${getTodayLocalISO().slice(5).replace('02-29', '02-28')}" class="px-2 py-1 rounded-lg border"></label>
+            <button type="button" onclick="renewSponsor('${s.id}')" class="btn-primary px-2.5 py-1 rounded-lg font-semibold">♻️ นำกลับมา</button>` : ''}
               <button type="button" onclick="toggleSponsor('${s.id}')" class="px-2.5 py-1 rounded-lg border border-[#1B4332] text-[#1B4332] font-semibold">${s.is_active === false ? 'เปิดแสดง' : 'ซ่อน'}</button>
               <button type="button" onclick="deleteSponsor('${s.id}')" class="px-2.5 py-1 rounded-lg border border-red-300 text-red-700 font-semibold">ลบ</button>
             </div></div>`;
@@ -6369,6 +6659,18 @@ window.onload = function() { window.print(); };<\/script>
       await loadSponsors();
     }
 
+    async function renewSponsor(id) {
+      if (currentProfile?.role !== 'super_admin') { showToast('เฉพาะผู้ดูแลระบบกลางเท่านั้น', 'error'); return; }
+      const s = sponsors.find(x => String(x.id) === String(id));
+      const end_date = document.getElementById('spRenew-' + id)?.value;
+      if (!s || !end_date || end_date < getTodayLocalISO()) { showToast('กรุณาเลือกวันสิ้นสุดใหม่ตั้งแต่วันนี้เป็นต้นไป', 'error'); return; }
+      const { data, error } = await sb.from('sponsors').update({ end_date, is_active: true }).eq('id', id).select('id');
+      if (error || !data?.length) { showToast('ต่อสัญญาไม่สำเร็จ: ' + (error?.message || 'ไม่มีสิทธิ์แก้ไขรายการนี้'), 'error'); return; }
+      await logAudit('ต่อสัญญาผู้สนับสนุน', 'sponsors', s.name, { end_date });
+      showToast('นำผู้สนับสนุนกลับมาแสดงแล้ว', 'success');
+      await loadSponsors();
+    }
+
     async function deleteSponsor(id) {
       const s = sponsors.find(x => String(x.id) === String(id));
       if (!s) return;
@@ -6394,11 +6696,11 @@ window.onload = function() { window.print(); };<\/script>
 
     const SUPPORT_TOPICS = [
       { q: '🔎 ยืมของยังไง', a: ['ค้นหารายการที่หน้าหลัก แล้วกด “ยืมเลย” หรือเพิ่มลงตะกร้า', 'เลือกวันรับ-คืน และเลือกมารับเองหรือให้คนขับชุมชนส่งให้', 'รอผู้ดูแลหมู่บ้านอนุมัติ แล้วติดตามสถานะที่เมนู “รายการยืม & ประวัติ”'], tab: 'my_requests', act: 'ไปที่รายการยืมของฉัน' },
-      { q: '💰 ค่าธรรมเนียมการยืม', a: [`เหมาจ่าย ${FLAT_BORROW_FEE} บาทต่อ 1 ใบคำขอ ยังไม่รวมค่าขนส่งและค่าปรับ`, 'ของจากต่างหมู่บ้านในตะกร้าจะแยกเป็นคนละใบคำขอ จึงคิดค่าธรรมเนียมและค่าส่งแยกแต่ละใบ', 'ชำระแยกตามใบคำขอกับผู้ดูแลหมู่บ้านเจ้าของของ'] },
+      { q: '💰 ค่าซ่อมบำรุง', a: [`เหมาจ่าย ${FLAT_BORROW_FEE} บาทต่อ 1 ใบคำขอ ยังไม่รวมค่าขนส่งและค่าปรับ`, 'ของจากต่างหมู่บ้านในตะกร้าจะแยกเป็นคนละใบคำขอ จึงคิดค่าธรรมเนียมและค่าส่งแยกแต่ละใบ', 'ชำระแยกตามใบคำขอกับผู้ดูแลหมู่บ้านเจ้าของของ'] },
       { q: '🔄 คืนของยังไง', a: ['ไปที่ “รายการยืม & ประวัติ” แล้วกด “แจ้งคืนสินค้า (เรียกรถรับคืน)”', 'ปักหมุดจุดรับคืนและตรวจระยะทาง ค่าขนส่งขากลับคิดแยกจากขาไป', 'ติดตามสถานะคนขับรับคืนได้ในรายการยืมของคุณ'], tab: 'my_requests', act: 'ไปที่รายการยืมของฉัน' },
       { q: '❌ ยกเลิกคำขอได้ไหม', a: ['ยกเลิกได้เฉพาะคำขอที่ยังรออนุมัติ', 'กด “ยกเลิกคำขอ” ที่เมนู “รายการยืม & ประวัติ”'], tab: 'my_requests', act: 'ไปที่รายการยืมของฉัน' },
       { q: '🧰 ของชำรุดหรือหาย', a: ['คิดค่าซ่อมหรือค่าปรับตามอัตราของแต่ละรายการ', 'ดูอัตราได้ในตะกร้า และต้องกดยอมรับเงื่อนไขก่อนส่งคำขอ', 'ถ้าพบความเสียหาย ควรแจ้งผู้ดูแลหมู่บ้านทันที'] },
-      { q: '🚚 ค่าขนส่งคิดยังไง', a: ['ถ้ามารับและคืนเองไม่เสียค่าขนส่ง แต่ยังมีค่าธรรมเนียมการยืม', 'ถ้าให้คนขับส่ง เริ่มต้น 250 บาทสำหรับ 2 กม.แรก (รวมคนช่วยยกของ) กม.ถัดไป 35 บาทต่อกม. เช่น 5 กม. = 355 บาท', 'ค่าขนส่งแบ่ง 85% ให้คนขับ และ 15% เข้ากองทุนซ่อมบำรุงของชุมชน'] },
+      { q: '🚚 ค่าขนส่งคิดยังไง', a: ['ถ้ามารับและคืนเองไม่เสียค่าขนส่ง แต่ยังมีค่าซ่อมบำรุง', 'ถ้าให้คนขับส่ง เริ่มต้น 250 บาทสำหรับ 2 กม.แรก (รวมคนช่วยยกของ) กม.ถัดไป 35 บาทต่อกม. เช่น 5 กม. = 355 บาท', 'ค่าขนส่งแบ่ง 85% ให้คนขับ และ 15% เข้ากองทุนซ่อมบำรุงของชุมชน'] },
       { q: '⏰ คืนช้าโดนปรับไหม', a: ['มีค่าปรับรายวันต่อชิ้น คิด 10% ของค่าซ่อมรายการนั้น (ขั้นต่ำ 10 บาท) ถ้ารายการไม่ได้กำหนดค่าซ่อม คิด 20 บาท', 'ค่าปรับหยุดนับเมื่อคนขับรับของคืนแล้ว', 'ถ้าคืนไม่ทัน แจ้งผู้ดูแลหมู่บ้านก่อนครบกำหนดจะดีที่สุด'] },
       { q: '🔒 ทำไมยืมไม่ได้', a: ['บัญชีต้องได้รับการยืนยันตัวตนจากผู้ดูแลหมู่บ้านก่อน', 'รายการอาจไม่ว่างชั่วคราว ดูตัวเลข “พร้อมยืม” บนการ์ดรายการ', 'ตรวจว่าเข้าสู่ระบบแล้ว และเลือกวันรับ-คืนถูกต้อง'] },
       { q: '🛵 อยากเป็นคนขับชุมชน', a: ['สมัครได้ที่เมนู “งานขนส่งชุมชน” แล้วรอผู้ดูแลอนุมัติ', 'รับงานส่งมอบหรือรับคืนในชุมชน ได้ส่วนแบ่ง 85% ของค่าขนส่งต่อเที่ยว'], tab: 'logistics', act: 'ไปที่งานขนส่งชุมชน' },
@@ -6615,8 +6917,8 @@ window.onload = function() { window.print(); };<\/script>
       if (!modal) return;
 
       const titles = {
-        cart_dropoff: ['📍 จุดส่ง-รับอุปกรณ์ (ตะกร้า)', 'ปักหมุดจุดรับ-ส่งของบนแผนที่ (แบบ Grab)'],
-        single_dropoff: ['📍 จุดส่ง-รับอุปกรณ์', 'ปักหมุดจุดรับ-ส่งของบนแผนที่ (แบบ Grab)'],
+        cart_dropoff: ['📍 จุดส่ง-รับอุปกรณ์ (ตะกร้า)', 'ปักหมุดจุดรับ-ส่งของบนแผนที่'],
+        single_dropoff: ['📍 จุดส่ง-รับอุปกรณ์', 'ปักหมุดจุดรับ-ส่งของบนแผนที่'],
         return_pickup: ['🔄 จุดรับอุปกรณ์คืน', 'ปักหมุดจุดให้รถมารับของคืน'],
         village_new: ['🏡 พิกัดคลังทรัพยากรหมู่บ้าน', 'ปักหมุดที่ตั้งคลังหมู่บ้าน']
       };
@@ -6981,6 +7283,52 @@ function updateSingleGrandTotalPreview() {
 </style>
 <script>
 (function(){var t;addEventListener('scroll',function(){var r=document.getElementById('supportRoot');if(!r)return;r.classList.add('sa-scrolling');clearTimeout(t);t=setTimeout(function(){r.classList.remove('sa-scrolling');},900);},{passive:true});})();
+</script>
+<noscript>กรุณาเปิดใช้งาน JavaScript เพื่อใช้ระบบ</noscript>
+<script>
+(function(){
+  function warn(m){var d=document.createElement('div');d.setAttribute('role','alert');d.textContent=m;d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#991b1b;color:#fff;padding:10px;text-align:center;font-size:14px';document.body.appendChild(d);return d;}
+  if(!window.supabase) warn('โหลดระบบไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า');
+  var off;
+  addEventListener('offline',function(){if(!off)off=warn('ขาดการเชื่อมต่ออินเทอร์เน็ต ข้อมูลอาจยังไม่ถูกบันทึก');});
+  addEventListener('online',function(){if(off){off.remove();off=null;}});
+})();
+</script>
+<style>
+@media screen and (max-width:640px){
+  input,select,textarea{font-size:16px !important;} /* กัน iPhone ซูมเอง */
+  .tab-content button{min-height:40px;}
+  #mainNav button{min-height:44px;}
+  /* ตารางกลายเป็นการ์ด อ่านได้โดยไม่ต้องเลื่อนซ้ายขวา */
+  table.rcards,table.rcards tbody,table.rcards tr,table.rcards td{display:block;width:100%;box-sizing:border-box;}
+  table.rcards thead,table.rcards tr.rhead{display:none;}
+  table.rcards tr{border:1px solid #C8DEC0;border-radius:12px;padding:6px 10px;margin-bottom:10px;background:#fff;}
+  table.rcards td{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right;padding:6px 0 !important;border:0;overflow-wrap:anywhere;}
+  table.rcards td[data-label]::before{content:attr(data-label);font-weight:600;color:#4B5563;text-align:left;flex:0 0 auto;}
+}
+</style>
+<script>
+(function(){
+  // ติดชื่อหัวคอลัมน์ให้ทุกช่อง เพื่อใช้แสดงแบบการ์ดบนมือถือ (รวมตารางที่สร้างภายหลัง)
+  function label(){
+    document.querySelectorAll('table:not(.rcards)').forEach(function(t){
+      var rows=Array.prototype.slice.call(t.rows); if(!rows.length) return;
+      var head=rows[0]; if(!head.querySelector('th')) return;
+      var names=Array.prototype.map.call(head.cells,function(c){return c.textContent.trim();});
+      head.classList.add('rhead');
+      rows.slice(1).forEach(function(r){
+        Array.prototype.forEach.call(r.cells,function(c,i){ if(c.colSpan===1&&names[i]) c.setAttribute('data-label',names[i]); });
+      });
+      t.classList.add('rcards');
+    });
+  }
+  var queued;
+  new MutationObserver(function(){
+    if(queued) return;
+    queued=requestAnimationFrame(function(){queued=0;label();});
+  }).observe(document.body,{childList:true,subtree:true});
+  label();
+})();
 </script>
 </body>
 </html>
